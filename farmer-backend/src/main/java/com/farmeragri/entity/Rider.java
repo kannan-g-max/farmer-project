@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -37,13 +38,35 @@ public class Rider {
     @Column(nullable = false)
     private String password;
 
+    @Column(unique = true)
+    private String email;
+
+    @Column
+    private String drivingLicenceNumber;
+
+    @Column
+    private LocalDate licenceExpiry;
+
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'APPROVED'")
+    private String status = "APPROVED";
+
+    @Column(columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    @Column
+    private String reviewedBy;
+
+    @Column
+    private LocalDateTime reviewedAt;
+
     @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'DELIVERY'")
     private String role;
 
     @Column(columnDefinition = "BOOLEAN DEFAULT true")
     private Boolean active;
 
-    @Column
+    @Column(unique = true)
     private String phone;
 
     @Column
@@ -62,6 +85,9 @@ public class Rider {
     public void prePersist() {
         if (role == null) {
             role = "DELIVERY";
+        }
+        if (status == null) {
+            status = "APPROVED";
         }
         if (active == null) {
             active = Boolean.TRUE;

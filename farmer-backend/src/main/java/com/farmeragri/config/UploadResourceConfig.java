@@ -11,7 +11,7 @@ import java.nio.file.Paths;
 @Configuration
 public class UploadResourceConfig implements WebMvcConfigurer {
 
-    @Value("${file.upload-dir:C:/uploads}")
+    @Value("${file.upload-dir:uploads}")
     private String uploadDir;
 
     @Override

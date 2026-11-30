@@ -46,6 +46,10 @@ public class AdminUser {
     @Column(columnDefinition = "BOOLEAN DEFAULT true")
     private Boolean active;
 
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'APPROVED'")
+    private String status = "APPROVED";
+
     @Column
     private LocalDateTime createdAt;
 
@@ -56,6 +60,9 @@ public class AdminUser {
         }
         if (active == null) {
             active = Boolean.TRUE;
+        }
+        if (status == null) {
+            status = "APPROVED";
         }
         if (createdAt == null) {
             createdAt = LocalDateTime.now();

@@ -4,6 +4,7 @@ import Cart from './Cart.jsx';
 import MyOrders from './MyOrders.jsx';
 import MyProfile from './MyProfile.jsx';
 import './MarketFeed.css';
+import { useProductImageFallback } from '../../shared/productImage';
 
 const PRODUCT_UPDATE_KEY = 'products_last_updated';
 
@@ -196,7 +197,7 @@ const MarketFeed = () => {
 
                       {getProductImage(item) && (
                         <div className="card-media-box">
-                          <img src={getProductImage(item)} alt={getProductName(item)} />
+                          <img src={getProductImage(item)} alt={getProductName(item)} onError={useProductImageFallback} />
                         </div>
                       )}
 
@@ -238,7 +239,7 @@ const MarketFeed = () => {
             </div>
             <div className="modal-content" style={{ justifyContent: 'flex-start' }}>
               <div className="preview-area" style={{ width: '100%' }}>
-                <img src={getProductImage(selectedProduct)} alt={getProductName(selectedProduct)} className="post-preview" />
+                <img src={getProductImage(selectedProduct)} alt={getProductName(selectedProduct)} className="post-preview" onError={useProductImageFallback} />
                 <p><strong>Farmer:</strong> {getFarmerName(selectedProduct)}</p>
                 <p><strong>Category:</strong> {getCategory(selectedProduct)}</p>
                 <p><strong>Price:</strong> ₹{getPrice(selectedProduct)} / {getUnit(selectedProduct)}</p>

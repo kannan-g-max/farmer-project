@@ -1,6 +1,7 @@
 import React from 'react';
 import './Cart.css';
 import './MarketFeed.css';
+import { useProductImageFallback } from '../../shared/productImage';
 
 export default function Cart({ cartItems, setCartItems, feedItems }) {
   const [showPayment, setShowPayment] = React.useState(false);
@@ -127,7 +128,7 @@ export default function Cart({ cartItems, setCartItems, feedItems }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           {cartItems.map(item => (
             <div key={item.id} style={{ display: 'flex', background: '#141414', border: '1px solid #222', borderRadius: '12px', padding: '12px', alignItems: 'center', gap: '15px' }}>
-              <img src={item.image} alt={item.name} style={{ width: '70px', height: '70px', objectFit: 'cover', borderRadius: '8px', opacity: item.isUnavailable ? 0.4 : 1 }} />
+              <img src={item.image} alt={item.name} onError={useProductImageFallback} style={{ width: '70px', height: '70px', objectFit: 'cover', borderRadius: '8px', opacity: item.isUnavailable ? 0.4 : 1 }} />
               
               <div style={{ flex: 1 }}>
                 <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', textDecoration: item.isUnavailable ? 'line-through' : 'none', color: item.isUnavailable ? '#ef4444' : '#fff' }}>{item.name}</h4>

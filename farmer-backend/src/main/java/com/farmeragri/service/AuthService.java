@@ -42,6 +42,7 @@ public class AuthService {
                         .adminId(admin.getAdminId())
                         .name(admin.getName())
                         .role(admin.getRole())
+                        .status(admin.getStatus())
                         .build())
                 .message("Login successful")
                 .build();
@@ -60,6 +61,8 @@ public class AuthService {
                         .riderId(rider.getRiderId())
                         .name(rider.getName())
                         .role(rider.getRole())
+                        .status(rider.getStatus())
+                        .rejectionReason(rider.getRejectionReason())
                         .build())
                 .message("Login successful")
                 .build();
@@ -78,6 +81,8 @@ public class AuthService {
                         .farmerId(farmer.getFarmerId())
                         .name(farmer.getName())
                         .role(farmer.getRole())
+                        .status(farmer.getStatus())
+                        .rejectionReason(farmer.getRejectionReason())
                         .build())
                 .message("Login successful")
                 .build();
@@ -96,6 +101,8 @@ public class AuthService {
                         .email(publicUser.getEmail())
                         .name(publicUser.getName())
                         .role(publicUser.getRole())
+                        .status(publicUser.getStatus())
+                        .rejectionReason(publicUser.getRejectionReason())
                         .build())
                 .message("Login successful")
                 .build();

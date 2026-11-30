@@ -37,14 +37,36 @@ public class FarmerUser {
     @Column(nullable = false)
     private String password;
 
+    @Column(unique = true)
+    private String email;
+
     @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'FARMER'")
     private String role;
 
     @Column(columnDefinition = "BOOLEAN DEFAULT true")
     private Boolean active;
 
-    @Column
+    @Column(unique = true)
     private String phone;
+
+    @Column
+    private String district;
+
+    @Column
+    private String village;
+
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'APPROVED'")
+    private String status = "APPROVED";
+
+    @Column(columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    @Column
+    private String reviewedBy;
+
+    @Column
+    private LocalDateTime reviewedAt;
 
     @Column
     private String location;
@@ -77,6 +99,9 @@ public class FarmerUser {
     public void prePersist() {
         if (role == null) {
             role = "FARMER";
+        }
+        if (status == null) {
+            status = "APPROVED";
         }
         if (active == null) {
             active = Boolean.TRUE;

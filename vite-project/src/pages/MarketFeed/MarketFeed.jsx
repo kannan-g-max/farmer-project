@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import './MarketFeed.css';
+import { useProductImageFallback } from '../../shared/productImage';
 
 const PRODUCT_UPDATE_KEY = 'products_last_updated';
 
@@ -140,7 +141,7 @@ const MarketFeed = () => {
                 
                 {getProductImage(item) && (
                   <div className="card-media-box">
-                    <img src={getProductImage(item)} alt="crop" />
+                    <img src={getProductImage(item)} alt="crop" onError={useProductImageFallback} />
                   </div>
                 )}
                 

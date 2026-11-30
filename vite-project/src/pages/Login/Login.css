@@ -49,6 +49,7 @@
 .login-btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-weight: 800; font-size: 16px; cursor: pointer; margin-top: 10px; transition: 0.3s; }
 .login-btn.farmer { background: #22c55e; color: #052e16; }
 .login-btn.customer { background: #3b82f6; color: #eff6ff; }
+.login-btn.vendor { background: #3b82f6; color: #eff6ff; }
 .login-btn.delivery { background: #f59e0b; color: #451a03; }
 .login-btn.admin { background: #ef4444; color: #fff; }
 

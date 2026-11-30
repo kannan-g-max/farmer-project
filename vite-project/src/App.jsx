@@ -10,11 +10,14 @@ import CreatePost from './pages/CreatePost/CreatePost';
 import RiderDashboard from './components/Rider/DeliveryDashboard';
 import PublicMarketFeed from './components/User/MarketFeed';
 import AdminDashboard from './components/Admin/AdminDashboard';
+import Registration from './pages/Registration/Registration';
+import AccountStatus from './pages/Registration/AccountStatus';
 import './App.css';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('isLoggedIn') === 'true');
   const [authRole, setAuthRole] = useState(() => localStorage.getItem('authRole') || '');
+  const [accountStatus, setAccountStatus] = useState(() => localStorage.getItem('userStatus') || 'APPROVED');
 
   const normalizedRole = authRole.toUpperCase();
   const isFarmer = normalizedRole === 'FARMER' || normalizedRole === '';
@@ -22,7 +25,9 @@ function App() {
   const isDeliveryUser = normalizedRole === 'DELIVERY';
   const isAdminUser = normalizedRole === 'ADMIN';
 
-  const homeRoute = isPublicUser
+  const homeRoute = accountStatus !== 'APPROVED'
+    ? '/account-status'
+    : isPublicUser
     ? '/market-feed'
     : isDeliveryUser
       ? '/delivery-dashboard'
@@ -30,8 +35,10 @@ function App() {
         ? '/admin-dashboard'
         : '/profile-feed';
 
-  const handleLogin = (role = '') => {
+  const handleLogin = (role = '', status = 'APPROVED') => {
     localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('userStatus', status);
+    setAccountStatus(status);
     if (role) {
       localStorage.setItem('authRole', role);
       setAuthRole(role);
@@ -44,6 +51,7 @@ function App() {
     localStorage.removeItem('authRole');
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('userStatus');
     setIsAuthenticated(false);
     setAuthRole('');
   };
@@ -58,7 +66,8 @@ function App() {
             <Route path="/login" element={!isAuthenticated ? <Login onLogin={handleLogin} /> : <Navigate to={homeRoute} />} />
 
             <Route path="/farmer-verification" element={<FarmerVerificationForm />} />
-            <Route path="/register" element={<Navigate to="/farmer-verification" />} />
+            <Route path="/register" element={!isAuthenticated ? <Registration /> : <Navigate to={homeRoute} />} />
+            <Route path="/account-status" element={isAuthenticated && accountStatus !== 'APPROVED' ? <AccountStatus onLogout={handleLogout} /> : <Navigate to={isAuthenticated ? homeRoute : '/login'} />} />
 
             <Route path="/" element={isAuthenticated ? <Navigate to={homeRoute} /> : <Navigate to="/login" />} />
             <Route path="/profile-feed" element={isAuthenticated && isFarmer ? <FarmerMarketFeed /> : <Navigate to={isAuthenticated ? homeRoute : '/login'} />} />

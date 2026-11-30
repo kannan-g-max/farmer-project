@@ -12,7 +12,7 @@ const Login = ({ onLogin }) => {
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    const endpoint = role === 'farmer' 
+    const endpoint = role === 'farmer'
       ? '/api/farmer/signin' 
       : role === 'delivery' 
         ? '/api/rider/signin' 
@@ -45,12 +45,15 @@ const Login = ({ onLogin }) => {
 
       if (data.token) localStorage.setItem('token', data.token);
       if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
-      const userRole = (data.user?.role || (role === 'customer' ? 'PUBLIC' : role === 'delivery' ? 'DELIVERY' : role === 'admin' ? 'ADMIN' : 'FARMER')).toUpperCase();
+      const userStatus = (data.user?.status || 'APPROVED').toUpperCase();
+      const userRole = (data.user?.role || (role === 'vendor' ? 'PUBLIC' : role === 'delivery' ? 'DELIVERY' : role === 'admin' ? 'ADMIN' : 'FARMER')).toUpperCase();
+      if (data.user) localStorage.setItem('user', JSON.stringify({ ...data.user, status: userStatus }));
       localStorage.setItem('isLoggedIn', 'true');
       localStorage.setItem('authRole', userRole);
-      if (onLogin) onLogin(userRole);
+      if (onLogin) onLogin(userRole, userStatus);
 
-      if (userRole === 'FARMER') navigate('/farmer-profile');
+      if (userStatus !== 'APPROVED') navigate('/account-status');
+      else if (userRole === 'FARMER') navigate('/farmer-profile');
       else if (userRole === 'DELIVERY') navigate('/delivery-dashboard');
       else if (userRole === 'ADMIN') navigate('/admin-dashboard');
       else navigate('/market-feed');
@@ -73,7 +76,7 @@ const Login = ({ onLogin }) => {
 
         <div className="role-selector">
           <button className={role === 'farmer' ? 'active' : ''} onClick={() => setRole('farmer')}>🚜 Farmer</button>
-          <button className={role === 'customer' ? 'active' : ''} onClick={() => setRole('customer')}>🛒 User</button>
+          <button className={role === 'vendor' ? 'active' : ''} onClick={() => setRole('vendor')}>🛒 Vendor</button>
           <button className={role === 'delivery' ? 'active' : ''} onClick={() => setRole('delivery')}>🚀 Rider</button>
           <button className={role === 'admin' ? 'active' : ''} onClick={() => setRole('admin')}>🛡️ Admin</button>
         </div>
@@ -82,7 +85,7 @@ const Login = ({ onLogin }) => {
           <div className="input-field">
             <input
               type="text"
-              placeholder={role === 'customer' ? 'Email' : `${role.charAt(0).toUpperCase() + role.slice(1)} ID`}
+              placeholder={role === 'vendor' ? 'Email' : `${role.charAt(0).toUpperCase() + role.slice(1)} ID`}
               value={credential}
               onChange={(e) => setCredential(e.target.value)}
               required
@@ -106,7 +109,7 @@ const Login = ({ onLogin }) => {
 
         <div className="footer-links">
           <span>Forgot Password?</span>
-          <span className="link" onClick={() => navigate('/farmer-verification')} style={{ cursor: 'pointer', color: '#22c55e', fontWeight: 'bold' }}>
+          <span className="link" onClick={() => navigate('/register')} style={{ cursor: 'pointer', color: '#22c55e', fontWeight: 'bold' }}>
             Create Account
           </span>
         </div>

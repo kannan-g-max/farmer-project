@@ -10,5 +10,8 @@ import java.util.Optional;
 @Repository
 public interface RiderRepository extends JpaRepository<Rider, Long> {
     Optional<Rider> findByRiderId(String riderId);
+    Optional<Rider> findByEmailIgnoreCase(String email);
+    boolean existsByPhone(String phone);
+    List<Rider> findByStatusOrderByCreatedAtAsc(String status);
     List<Rider> findAllByOrderByCreatedAtDesc();
 }

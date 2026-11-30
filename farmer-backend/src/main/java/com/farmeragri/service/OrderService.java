@@ -33,6 +33,7 @@ public class OrderService {
     private final FarmerUserRepository farmerUserRepository;
     private final RiderRepository riderRepository;
     private final JwtService jwtService;
+    private final AccountApprovalService accountApprovalService;
 
     @Transactional
     public OrderDTO placeOrder(String authorization, Long productId, Double weight) {
@@ -43,6 +44,7 @@ public class OrderService {
         Long buyerId = Long.valueOf(String.valueOf(claims.get("userId")));
         PublicUser buyer = publicUserRepository.findById(buyerId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        accountApprovalService.requireApprovedVendor(buyer);
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
@@ -111,6 +113,7 @@ public class OrderService {
         Long riderId = Long.valueOf(String.valueOf(claims.get("userId")));
         Rider rider = riderRepository.findById(riderId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Rider not found"));
+        accountApprovalService.requireApprovedRider(rider);
 
         List<Order> pendingOrders = orderRepository.findByStatus("PENDING");
         List<OrderDTO> gigs = new ArrayList<>();
@@ -147,6 +150,7 @@ public class OrderService {
         Long riderId = Long.valueOf(String.valueOf(claims.get("userId")));
         Rider rider = riderRepository.findById(riderId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Rider not found"));
+        accountApprovalService.requireApprovedRider(rider);
 
         return orderRepository.findByRiderIdAndStatusIn(riderId, List.of("ACCEPTED", "PICKED_UP")).stream()
                 .map(order -> {
@@ -169,6 +173,7 @@ public class OrderService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Forbidden");
         }
         Long riderId = Long.valueOf(String.valueOf(claims.get("userId")));
+        accountApprovalService.requireApproved("DELIVERY", riderId);
         Rider rider = riderRepository.findById(riderId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Rider not found"));
 
@@ -197,6 +202,7 @@ public class OrderService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Forbidden");
         }
         Long riderId = Long.valueOf(String.valueOf(claims.get("userId")));
+        accountApprovalService.requireApproved("DELIVERY", riderId);
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));

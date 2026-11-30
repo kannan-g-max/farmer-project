@@ -15,4 +15,6 @@ public class UserResponse {
     private String riderId;
     private String name;
     private String role;
+    private String status;
+    private String rejectionReason;
 }

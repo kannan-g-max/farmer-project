@@ -29,6 +29,7 @@ public class ProductService {
     private final PublicUserRepository publicUserRepository;
     private final FileStorageService fileStorageService;
     private final JwtService jwtService;
+    private final AccountApprovalService accountApprovalService;
     @org.springframework.beans.factory.annotation.Value("${app.base-url:http://localhost:8080}")
     private String baseUrl = "http://localhost:8080";
 
@@ -118,6 +119,7 @@ public class ProductService {
         Long farmerId = Long.valueOf(String.valueOf(claims.get("userId")));
         FarmerUser farmer = farmerUserRepository.findById(farmerId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
+        accountApprovalService.requireApprovedFarmer(farmer);
 
         FileUploadResponse response = fileStorageService.storeImage(file);
 
@@ -150,6 +152,7 @@ public class ProductService {
         if (!product.getFarmerId().equals(farmerId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Forbidden");
         }
+        accountApprovalService.requireApproved("FARMER", farmerId);
 
         productRepository.delete(product);
     }
@@ -168,6 +171,7 @@ public class ProductService {
         if (!product.getFarmerId().equals(farmerId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Forbidden");
         }
+        accountApprovalService.requireApproved("FARMER", farmerId);
 
         product.setInStock(inStock);
         Product saved = productRepository.save(product);
@@ -196,6 +200,7 @@ public class ProductService {
         if (!product.getFarmerId().equals(farmerId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Forbidden");
         }
+        accountApprovalService.requireApproved("FARMER", farmerId);
 
         if (name != null && !name.trim().isEmpty()) {
             product.setName(name.trim());

@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useEffectEvent } from 'react';
 import './FarmerProfile.css';
+import { useProductImageFallback } from '../../shared/productImage';
 
 const FarmerProfile = () => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
   const [profile, setProfile] = useState(null);
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(user.id));
   const [editing, setEditing] = useState(false);
   const [editedName, setEditedName] = useState("");
   const [editedBio, setEditedBio] = useState("");
@@ -85,8 +87,6 @@ const FarmerProfile = () => {
     }
   };
 
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-
   const fetchProfile = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -139,18 +139,18 @@ const FarmerProfile = () => {
     }
   };
 
-  useEffect(() => {
-    const loadAll = async () => {
-      setLoading(true);
+  const loadProfileAndProducts = useEffectEvent(async () => {
+    if (user.id) {
       await Promise.all([fetchProfile(), fetchProducts()]);
       setLoading(false);
-    };
-    if (user.id) {
-      loadAll();
-    } else {
-      setLoading(false);
     }
-  }, []);
+  });
+
+  useEffect(() => {
+    if (user.id) {
+      loadProfileAndProducts();
+    }
+  }, [user.id]);
 
   const saveProfile = async () => {
     const token = localStorage.getItem('token');
@@ -479,6 +479,7 @@ const FarmerProfile = () => {
                     <img
                       src={getProductImage(product)}
                       alt={getProductName(product)}
+                      onError={useProductImageFallback}
                     />
                   )}
                   <span className="top-seller-badge">
