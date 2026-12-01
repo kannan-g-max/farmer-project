@@ -15,6 +15,7 @@ import java.util.Locale;
 public class ProductDTO {
     private Long id;
     private String name;
+    private Long cropId;
     private Double price;
     private Double quantity;
     private String unit;
@@ -22,6 +23,7 @@ public class ProductDTO {
     private String description;
     private String imageUrl;
     private String farmerName;
+    private String farmerDistrict;
     private String farmerHandle;
     private String distance;
     private Boolean inStock;
@@ -37,9 +39,19 @@ public class ProductDTO {
             farmerHandle = "@" + farmer.getFarmerId().toLowerCase(Locale.ROOT);
         }
 
+        String farmerDistrict = null;
+        if (farmer != null) {
+            if (farmer.getDistrict() != null && !farmer.getDistrict().isBlank()) {
+                farmerDistrict = farmer.getDistrict();
+            } else if (farmer.getLocation() != null && !farmer.getLocation().isBlank()) {
+                farmerDistrict = farmer.getLocation().split(",", 2)[0].trim();
+            }
+        }
+
         return ProductDTO.builder()
                 .id(product.getId())
                 .name(product.getName())
+                .cropId(product.getCropId())
                 .price(product.getPrice())
                 .quantity(product.getQuantity())
                 .unit(product.getUnit())
@@ -47,6 +59,7 @@ public class ProductDTO {
                 .description(product.getDescription())
                 .imageUrl(imageUrl)
                 .farmerName(farmer == null ? null : farmer.getName())
+                .farmerDistrict(farmerDistrict)
                 .farmerHandle(farmerHandle)
                 .distance(distance)
                 .inStock(product.getInStock())

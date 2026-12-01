@@ -3,39 +3,42 @@ package com.farmeragri.controller;
 import com.farmeragri.exception.ApiException;
 import com.farmeragri.exception.GlobalExceptionHandler;
 import com.farmeragri.service.FileStorageService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ContextConfiguration;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(ProductImageController.class)
-@AutoConfigureMockMvc(addFilters = false)
-@Import(GlobalExceptionHandler.class)
-@ContextConfiguration(classes = com.example.farmer_backend.FarmerBackendApplication.class)
+@ExtendWith(MockitoExtension.class)
 class ProductImageControllerTest {
 
-    @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @Mock
     private FileStorageService fileStorageService;
 
     @TempDir
     Path tempDirectory;
+
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(new ProductImageController(fileStorageService))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+    }
 
     @Test
     void servesAnExistingProductImage() throws Exception {
@@ -43,7 +46,6 @@ class ProductImageControllerTest {
         byte[] imageBytes = new byte[]{(byte) 0xff, (byte) 0xd8, (byte) 0xff};
         Files.write(image, imageBytes);
         when(fileStorageService.getFilePath("tomato.jpg")).thenReturn(image);
-
         mockMvc.perform(get("/uploads/tomato.jpg"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("image/jpeg"))

@@ -27,7 +27,7 @@ class ProductSecurityTest {
 
     @Test
     void feedIsPubliclyAccessible() throws Exception {
-        when(productService.getFeed()).thenReturn(List.of(ProductDTO.builder()
+        when(productService.getFeed(null)).thenReturn(List.of(ProductDTO.builder()
                 .id(1L)
                 .name("Tomato")
                 .price(12.5)

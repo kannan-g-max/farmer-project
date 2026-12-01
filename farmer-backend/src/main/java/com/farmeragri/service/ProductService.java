@@ -7,11 +7,12 @@ import com.farmeragri.entity.Product;
 import com.farmeragri.entity.PublicUser;
 import com.farmeragri.exception.ApiException;
 import com.farmeragri.repository.FarmerUserRepository;
+import com.farmeragri.repository.ProductCategoryRepository;
 import com.farmeragri.repository.ProductRepository;
 import com.farmeragri.repository.PublicUserRepository;
 import com.farmeragri.security.JwtService;
 import io.jsonwebtoken.Claims;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class ProductService {
 
     private final ProductRepository productRepository;
@@ -30,8 +30,40 @@ public class ProductService {
     private final FileStorageService fileStorageService;
     private final JwtService jwtService;
     private final AccountApprovalService accountApprovalService;
+    private final PriceSuggestionService priceSuggestionService;
+    private final ProductCategoryRepository productCategoryRepository;
     @org.springframework.beans.factory.annotation.Value("${app.base-url:http://localhost:8080}")
     private String baseUrl = "http://localhost:8080";
+
+    public ProductService(ProductRepository productRepository,
+                          FarmerUserRepository farmerUserRepository,
+                          PublicUserRepository publicUserRepository,
+                          FileStorageService fileStorageService,
+                          JwtService jwtService,
+                          AccountApprovalService accountApprovalService,
+                          PriceSuggestionService priceSuggestionService) {
+        this(productRepository, farmerUserRepository, publicUserRepository, fileStorageService,
+                jwtService, accountApprovalService, priceSuggestionService, null);
+    }
+
+    @Autowired
+    public ProductService(ProductRepository productRepository,
+                          FarmerUserRepository farmerUserRepository,
+                          PublicUserRepository publicUserRepository,
+                          FileStorageService fileStorageService,
+                          JwtService jwtService,
+                          AccountApprovalService accountApprovalService,
+                          PriceSuggestionService priceSuggestionService,
+                          ProductCategoryRepository productCategoryRepository) {
+        this.productRepository = productRepository;
+        this.farmerUserRepository = farmerUserRepository;
+        this.publicUserRepository = publicUserRepository;
+        this.fileStorageService = fileStorageService;
+        this.jwtService = jwtService;
+        this.accountApprovalService = accountApprovalService;
+        this.priceSuggestionService = priceSuggestionService;
+        this.productCategoryRepository = productCategoryRepository;
+    }
 
     public List<ProductDTO> getFarmerProducts(Long farmerId) {
         return productRepository.findByFarmerIdOrderByCreatedAtDesc(farmerId).stream()
@@ -92,6 +124,20 @@ public class ProductService {
                                     Double price,
                                     String category,
                                     String description) {
+        return uploadProduct(authorization, file, name, quantity, unit, price, category, description, null, null);
+    }
+
+    @Transactional
+    public ProductDTO uploadProduct(String authorization,
+                                    MultipartFile file,
+                                    String name,
+                                    Double quantity,
+                                    String unit,
+                                    Double price,
+                                    String category,
+                                    String description,
+                                    Long cropId,
+                                    Long suggestionId) {
         if (!StringUtils.hasText(name)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Name is required");
         }
@@ -126,6 +172,7 @@ public class ProductService {
         Product product = productRepository.save(Product.builder()
                 .farmerId(farmerId)
                 .name(name.trim())
+                .cropId(cropId)
             .quantity(quantity)
             .unit(normalizeUnit(unit))
                 .price(price)
@@ -134,6 +181,95 @@ public class ProductService {
                 .imageUrl(response.getFileUrl())
                 .inStock(true)
                 .build());
+
+            if (cropId != null) {
+                String district = farmer.getDistrict();
+                if (!StringUtils.hasText(district) && StringUtils.hasText(farmer.getLocation())) {
+                district = farmer.getLocation().split(",", 2)[0].trim();
+                }
+                java.math.BigDecimal chosenPricePerKg = "kg".equalsIgnoreCase(normalizeUnit(unit))
+                    ? java.math.BigDecimal.valueOf(price)
+                    : null;
+                priceSuggestionService.linkListingPrice(suggestionId, farmerId, product.getId(), cropId,
+                    district, java.math.BigDecimal.valueOf(quantity), chosenPricePerKg);
+            }
+
+        return ProductDTO.from(product, farmer, null, resolvePublicImageUrl(product.getImageUrl()));
+    }
+
+    @Transactional
+    public ProductDTO uploadProduct(String authorization,
+                                    MultipartFile file,
+                                    String name,
+                                    Double quantity,
+                                    String unit,
+                                    Double price,
+                                    String category,
+                                    String description,
+                                    Long cropId,
+                                    Long suggestionId,
+                                    String state,
+                                    String market) {
+        if (!StringUtils.hasText(name)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Name is required");
+        }
+        if (quantity == null || quantity <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Quantity must be greater than 0");
+        }
+        if (!StringUtils.hasText(unit)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Unit is required");
+        }
+        if (price == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Price is required");
+        }
+        if (!StringUtils.hasText(category)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Category is required");
+        }
+        if (!StringUtils.hasText(description)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Description is required");
+        }
+
+        Claims claims = claimsFromAuthorization(authorization);
+        if (!"FARMER".equals(String.valueOf(claims.get("role")))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Forbidden");
+        }
+
+        Long farmerId = Long.valueOf(String.valueOf(claims.get("userId")));
+        FarmerUser farmer = farmerUserRepository.findById(farmerId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
+        accountApprovalService.requireApprovedFarmer(farmer);
+
+        FileUploadResponse response = fileStorageService.storeImage(file);
+
+        Product product = productRepository.save(Product.builder()
+                .farmerId(farmerId)
+                .name(name.trim())
+                .cropId(cropId)
+                .quantity(quantity)
+                .unit(normalizeUnit(unit))
+                .price(price)
+                .category(normalizeCategory(category))
+                .description(description.trim())
+                .imageUrl(response.getFileUrl())
+                .inStock(true)
+                .build());
+
+        if (cropId != null) {
+            String district = farmer.getDistrict();
+            if (!StringUtils.hasText(district) && StringUtils.hasText(farmer.getLocation())) {
+                district = farmer.getLocation().split(",", 2)[0].trim();
+            }
+            java.math.BigDecimal chosenPricePerKg = "kg".equalsIgnoreCase(normalizeUnit(unit))
+                    ? java.math.BigDecimal.valueOf(price)
+                    : null;
+            if (StringUtils.hasText(state) || StringUtils.hasText(market)) {
+                priceSuggestionService.linkListingPrice(suggestionId, farmerId, product.getId(), cropId,
+                        district, state, market, java.math.BigDecimal.valueOf(quantity), chosenPricePerKg);
+            } else {
+                priceSuggestionService.linkListingPrice(suggestionId, farmerId, product.getId(), cropId,
+                        district, java.math.BigDecimal.valueOf(quantity), chosenPricePerKg);
+            }
+        }
 
         return ProductDTO.from(product, farmer, null, resolvePublicImageUrl(product.getImageUrl()));
     }
@@ -264,13 +400,22 @@ public class ProductService {
 
     private String normalizeCategory(String category) {
         String normalized = category == null ? "" : category.trim();
+        if (productCategoryRepository != null) {
+            var matched = productCategoryRepository.findByNameIgnoreCase(normalized);
+            if (matched.isPresent()) {
+                return matched.get().getName();
+            }
+        }
         if (normalized.equalsIgnoreCase("vegetables")) {
             return "Vegetables";
         }
         if (normalized.equalsIgnoreCase("fruits")) {
             return "Fruits";
         }
-        return "Others";
+        if (normalized.isEmpty()) {
+            return "Others";
+        }
+        return normalized;
     }
 
     private String normalizeUnit(String unit) {

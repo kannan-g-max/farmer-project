@@ -30,6 +30,7 @@ class ProductApprovalGateTest {
         RiderRepository riders = mock(RiderRepository.class);
         FileStorageService fileStorage = mock(FileStorageService.class);
         JwtService jwtService = mock(JwtService.class);
+        PriceSuggestionService priceSuggestionService = mock(PriceSuggestionService.class);
         Claims claims = mock(Claims.class);
         when(jwtService.parseClaims("token")).thenReturn(claims);
         when(claims.get("role")).thenReturn("FARMER");
@@ -37,7 +38,8 @@ class ProductApprovalGateTest {
         FarmerUser pendingFarmer = FarmerUser.builder().id(17L).status("PENDING").build();
         when(farmers.findById(17L)).thenReturn(Optional.of(pendingFarmer));
         AccountApprovalService approvalService = new AccountApprovalService(farmers, users, riders);
-        ProductService productService = new ProductService(products, farmers, users, fileStorage, jwtService, approvalService);
+        ProductService productService = new ProductService(products, farmers, users, fileStorage, jwtService,
+            approvalService, priceSuggestionService);
 
         ApiException exception = assertThrows(ApiException.class, () -> productService.uploadProduct(
                 "Bearer token",

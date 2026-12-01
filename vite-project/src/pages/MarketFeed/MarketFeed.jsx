@@ -10,6 +10,7 @@ const MarketFeed = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
+  const [categories, setCategories] = useState(['All', 'Vegetables', 'Fruits', 'Others']);
 
   const getProductName = (item) => item.product || item.name || item.title || 'Premium Crop';
   const getProductImage = (item) => item.image || item.imageUrl || item.photoUrl || 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?q=80&w=600&auto=format&fit=crop';
@@ -35,6 +36,17 @@ const MarketFeed = () => {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    fetch('http://localhost:8080/api/categories')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setCategories(['All', ...data.map((category) => category.name), 'Others']);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -99,7 +111,7 @@ const MarketFeed = () => {
         
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: '10px', marginTop: '14px' }}>
           <div className="category-chips-row" style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '5px' }}>
-            {['All', 'Vegetables', 'Fruits', 'Others'].map(cat => (
+            {categories.map(cat => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}

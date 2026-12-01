@@ -9,4 +9,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByFarmerId(Long farmerId);
     List<Product> findByFarmerIdOrderByCreatedAtDesc(Long farmerId);
     List<Product> findByInStockTrueOrderByCreatedAtDesc();
+    List<Product> findByCategoryIgnoreCase(String category);
 }

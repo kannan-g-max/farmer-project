@@ -34,6 +34,9 @@ public class Product {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "crop_id")
+    private Long cropId;
+
     @Column(nullable = false)
     private Double price;
 

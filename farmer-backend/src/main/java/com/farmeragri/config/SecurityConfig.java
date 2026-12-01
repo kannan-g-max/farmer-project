@@ -67,9 +67,12 @@ public class SecurityConfig {
                                 "/api/products/feed",
                                 "/api/farmer/*/products",
                                 "/api/farmer/*/profile",
-                                "/api/public/*/profile"
+                                "/api/public/*/profile",
+                                "/api/categories",
+                                "/api/crops"
                         ).permitAll()
                         .requestMatchers("/api/admin/price/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/categories/**", "/api/admin/crops/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/registrations/**").hasRole("ADMIN")
                         .requestMatchers("/api/verification-documents/**").authenticated()
                         .anyRequest().authenticated()

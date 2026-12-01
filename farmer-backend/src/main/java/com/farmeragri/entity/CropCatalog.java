@@ -26,8 +26,23 @@ public class CropCatalog {
     @Column(nullable = false, unique = true, length = 80)
     private String name;
 
+    @Column(name = "tamil_name", length = 120)
+    private String tamilName;
+
+    @Column(name = "category_id")
+    private Long categoryId;
+
+    @Column(name = "category_name", length = 80)
+    private String categoryName;
+
     @Column(name = "agmarknet_commodity", length = 160)
     private String agmarknetCommodity = "UNMAPPED";
+
+    @Column(name = "commodity_aliases", length = 500)
+    private String commodityAliases;
+
+    @Column(name = "default_unit", length = 20)
+    private String defaultUnit = "kg";
 
     @Column(name = "shelf_life_hours", nullable = false)
     private Integer shelfLifeHours;

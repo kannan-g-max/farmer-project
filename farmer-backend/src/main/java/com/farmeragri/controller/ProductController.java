@@ -41,8 +41,13 @@ public class ProductController {
                                              @RequestParam("unit") String unit,
                                              @RequestParam("price") Double price,
                                              @RequestParam("category") String category,
-                                             @RequestParam("description") String description) {
-        return ResponseEntity.ok(productService.uploadProduct(authorization, file, name, quantity, unit, price, category, description));
+                                                 @RequestParam("description") String description,
+                                                 @RequestParam(value = "cropId", required = false) Long cropId,
+                                                 @RequestParam(value = "suggestionId", required = false) Long suggestionId,
+                                                  @RequestParam(value = "state", required = false) String state,
+                                                  @RequestParam(value = "market", required = false) String market) {
+                            return ResponseEntity.ok(productService.uploadProduct(authorization, file, name, quantity, unit, price,
+                                category, description, cropId, suggestionId, state, market));
     }
 
     @DeleteMapping("/api/products/{productId}")

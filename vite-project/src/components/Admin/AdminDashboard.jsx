@@ -50,6 +50,29 @@ export default function AdminDashboard({ onLogout }) {
   const [rejectionReason, setRejectionReason] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
+  const [priceSync, setPriceSync] = useState(null);
+  const [priceRefreshing, setPriceRefreshing] = useState(false);
+  const [scheduleMode, setScheduleMode] = useState('DAILY');
+  const [scheduleTime, setScheduleTime] = useState('06:00');
+  const [savingSchedule, setSavingSchedule] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [crops, setCrops] = useState([]);
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [catalogCategoryFilter, setCatalogCategoryFilter] = useState('');
+  const [editingCategoryId, setEditingCategoryId] = useState(null);
+  const [categoryForm, setCategoryForm] = useState({ name: '', tamilName: '', description: '' });
+  const [editingCropId, setEditingCropId] = useState(null);
+  const [savingCatalog, setSavingCatalog] = useState(false);
+  const [cropForm, setCropForm] = useState({
+    name: '',
+    tamilName: '',
+    categoryId: '',
+    agmarknetCommodity: '',
+    commodityAliases: '',
+    minPricePerKg: '15.00',
+    shelfLifeHours: '72',
+    defaultUnit: 'kg'
+  });
 
   const headers = useMemo(() => {
     const token = localStorage.getItem('token');
@@ -104,6 +127,22 @@ export default function AdminDashboard({ onLogout }) {
     setRegistrations(data);
   };
 
+  const loadPriceSyncStatus = async () => {
+    const data = await fetchJson('/price/status');
+    setPriceSync(data);
+    setScheduleMode(data.refreshMode || 'DAILY');
+    setScheduleTime(data.dailyTime || '06:00');
+  };
+
+  const loadCatalog = async () => {
+    const [catData, cropData] = await Promise.all([
+      fetchJson('/categories'),
+      fetchJson('/crops')
+    ]);
+    setCategories(catData);
+    setCrops(cropData);
+  };
+
   const loadRegistrationDetail = async (registration) => {
     setSelectedRegistration(registration);
     setRegistrationDetail(null);
@@ -126,6 +165,8 @@ export default function AdminDashboard({ onLogout }) {
 
   const refreshAllEvent = useEffectEvent(refreshAll);
   const loadRegistrationsEvent = useEffectEvent(loadRegistrations);
+  const loadPriceSyncEvent = useEffectEvent(loadPriceSyncStatus);
+  const loadCatalogEvent = useEffectEvent(loadCatalog);
 
   useEffect(() => {
     refreshAllEvent();
@@ -134,6 +175,10 @@ export default function AdminDashboard({ onLogout }) {
   useEffect(() => {
     if (activeTab === 'registrations') {
       loadRegistrationsEvent().catch((error) => setNotice(error.message || 'Unable to load registrations'));
+    } else if (activeTab === 'prices') {
+      loadPriceSyncEvent().catch((error) => setNotice(error.message || 'Unable to load market price status'));
+    } else if (activeTab === 'catalog') {
+      loadCatalogEvent().catch((error) => setNotice(error.message || 'Unable to load catalog'));
     }
   }, [activeTab, registrationRole]);
 
@@ -219,6 +264,185 @@ export default function AdminDashboard({ onLogout }) {
     setReviewChecklist((current) => ({ ...current, [key]: checked }));
   };
 
+  const triggerPriceRefresh = async () => {
+    setPriceRefreshing(true);
+    try {
+      const result = await fetchJson('/price/refresh', { method: 'POST' });
+      showMessage(
+        `${result.message || 'Market prices refreshed'} (Fetched ${result.fetched}, Inserted ${result.inserted}, Updated ${result.updated}, Deleted ${result.deleted})`
+      );
+      await loadPriceSyncStatus();
+    } catch (error) {
+      showMessage(error.message || 'Market price refresh failed');
+      await loadPriceSyncStatus().catch(() => {});
+    } finally {
+      setPriceRefreshing(false);
+    }
+  };
+
+  const savePriceSchedule = async (event) => {
+    event.preventDefault();
+    setSavingSchedule(true);
+    try {
+      const updated = await fetchJson('/price/schedule', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshMode: scheduleMode, dailyTime: scheduleTime })
+      });
+      setPriceSync(updated);
+      showMessage(`Schedule saved (${updated.refreshMode}${updated.refreshMode === 'DAILY' ? ` at ${updated.dailyTime} IST` : ''})`);
+    } catch (error) {
+      showMessage(error.message || 'Unable to save refresh schedule');
+    } finally {
+      setSavingSchedule(false);
+    }
+  };
+
+  const resetCategoryForm = () => {
+    setEditingCategoryId(null);
+    setCategoryForm({ name: '', tamilName: '', description: '' });
+  };
+
+  const saveCategory = async (event) => {
+    event.preventDefault();
+    if (savingCatalog) return;
+    setSavingCatalog(true);
+    try {
+      const path = editingCategoryId ? `/categories/${editingCategoryId}` : '/categories';
+      const method = editingCategoryId ? 'PUT' : 'POST';
+      await fetchJson(path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(categoryForm)
+      });
+      showMessage(editingCategoryId ? 'Category updated' : 'Category created');
+      resetCategoryForm();
+      try {
+        await loadCatalog();
+      } catch {
+        showMessage('Saved, but the catalog could not be refreshed. Reload the page to see it.');
+      }
+    } catch (error) {
+      showMessage(error.message || 'Unable to save category');
+    } finally {
+      setSavingCatalog(false);
+    }
+  };
+
+  const toggleCategoryStatus = async (categoryItem) => {
+    if (savingCatalog) return;
+    setSavingCatalog(true);
+    try {
+      await fetchJson(`/categories/${categoryItem.id}/status?active=${!categoryItem.active}`, { method: 'PUT' });
+      showMessage(`Category ${categoryItem.active ? 'deactivated' : 'activated'}`);
+      try {
+        await loadCatalog();
+      } catch {
+        showMessage('Status updated, but the catalog could not be refreshed.');
+      }
+    } catch (error) {
+      showMessage(error.message || 'Unable to update category status');
+    } finally {
+      setSavingCatalog(false);
+    }
+  };
+
+  const startEditCategory = (categoryItem) => {
+    setEditingCategoryId(categoryItem.id);
+    setCategoryForm({
+      name: categoryItem.name || '',
+      tamilName: categoryItem.tamilName || '',
+      description: categoryItem.description || ''
+    });
+  };
+
+  const resetCropForm = () => {
+    setEditingCropId(null);
+    setCropForm({
+      name: '',
+      tamilName: '',
+      categoryId: categories[0]?.id ? String(categories[0].id) : '',
+      agmarknetCommodity: '',
+      commodityAliases: '',
+      minPricePerKg: '15.00',
+      shelfLifeHours: '72',
+      defaultUnit: 'kg'
+    });
+  };
+
+  const saveCrop = async (event) => {
+    event.preventDefault();
+    if (savingCatalog) return;
+    setSavingCatalog(true);
+    try {
+      const path = editingCropId ? `/crops/${editingCropId}` : '/crops';
+      const method = editingCropId ? 'PUT' : 'POST';
+      await fetchJson(path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...cropForm,
+          categoryId: cropForm.categoryId ? Number(cropForm.categoryId) : null,
+          minPricePerKg: Number(cropForm.minPricePerKg),
+          shelfLifeHours: Number(cropForm.shelfLifeHours)
+        })
+      });
+      showMessage(editingCropId ? 'Crop updated' : 'Crop created');
+      resetCropForm();
+      try {
+        await loadCatalog();
+      } catch {
+        showMessage('Saved, but the catalog could not be refreshed. Reload the page to see it.');
+      }
+    } catch (error) {
+      showMessage(error.message || 'Unable to save crop');
+    } finally {
+      setSavingCatalog(false);
+    }
+  };
+
+  const toggleCropStatus = async (cropItem) => {
+    if (savingCatalog) return;
+    setSavingCatalog(true);
+    try {
+      await fetchJson(`/crops/${cropItem.id}/status?active=${!cropItem.active}`, { method: 'PUT' });
+      showMessage(`Crop ${cropItem.active ? 'deactivated' : 'activated'}`);
+      try {
+        await loadCatalog();
+      } catch {
+        showMessage('Status updated, but the catalog could not be refreshed.');
+      }
+    } catch (error) {
+      showMessage(error.message || 'Unable to update crop status');
+    } finally {
+      setSavingCatalog(false);
+    }
+  };
+
+  const startEditCrop = (cropItem) => {
+    setEditingCropId(cropItem.id);
+    setCropForm({
+      name: cropItem.name || '',
+      tamilName: cropItem.tamilName || '',
+      categoryId: cropItem.categoryId ? String(cropItem.categoryId) : '',
+      agmarknetCommodity: cropItem.agmarknetCommodity || '',
+      commodityAliases: cropItem.commodityAliases || '',
+      minPricePerKg: cropItem.minPricePerKg != null ? String(cropItem.minPricePerKg) : '15.00',
+      shelfLifeHours: cropItem.shelfLifeHours != null ? String(cropItem.shelfLifeHours) : '72',
+      defaultUnit: cropItem.defaultUnit || 'kg'
+    });
+  };
+
+  const filteredCatalogCrops = crops.filter((crop) => {
+    const matchesCategory = !catalogCategoryFilter || String(crop.categoryId || '') === catalogCategoryFilter;
+    const term = catalogSearch.trim().toLowerCase();
+    const matchesSearch = !term
+      || crop.name?.toLowerCase().includes(term)
+      || crop.tamilName?.toLowerCase().includes(term)
+      || crop.agmarknetCommodity?.toLowerCase().includes(term);
+    return matchesCategory && matchesSearch;
+  });
+
   const canApprove = reviewChecklist.nameMatches && reviewChecklist.documentValid
     && (selectedRegistration?.role !== 'RIDER'
       || (reviewChecklist.licenceNotExpired && reviewChecklist.vehicleNumberMatches));
@@ -239,21 +463,25 @@ export default function AdminDashboard({ onLogout }) {
         </div>
 
         <nav className="admin-sidebar-nav">
-          {['overview', 'registrations', 'applications', 'farmers', 'riders', 'users', 'admins'].map((tab) => (
+          {[
+            ['overview', '📊', 'Overview'],
+            ['prices', '📈', 'Market Prices'],
+            ['catalog', '🌾', 'Categories & Crops'],
+            ['registrations', '🗂️', 'Registrations'],
+            ['applications', '📄', 'Applications'],
+            ['farmers', '🚜', 'Farmers'],
+            ['riders', '🚚', 'Riders'],
+            ['users', '🧑‍💼', 'Users'],
+            ['admins', '🛡️', 'Admins']
+          ].map(([tab, icon, label]) => (
             <button
               key={tab}
               type="button"
               className={`admin-nav-item ${activeTab === tab ? 'active' : ''}`}
               onClick={() => setActiveTab(tab)}
             >
-              {tab === 'overview' && '📊'}
-              {tab === 'registrations' && '🗂️'}
-              {tab === 'applications' && '📄'}
-              {tab === 'farmers' && '🚜'}
-              {tab === 'riders' && '🚚'}
-              {tab === 'users' && '🧑‍💼'}
-              {tab === 'admins' && '🛡️'}
-              <span>{tab.charAt(0).toUpperCase() + tab.slice(1)}</span>
+              {icon}
+              <span>{label}</span>
             </button>
           ))}
         </nav>
@@ -294,6 +522,292 @@ export default function AdminDashboard({ onLogout }) {
                     <strong>{value}</strong>
                   </article>
                 ))}
+              </section>
+            )}
+
+            {activeTab === 'prices' && (
+              <section className="admin-market-panel">
+                <div className="admin-detail-card">
+                  <div className="card-heading-row">
+                    <div>
+                      <p className="section-kicker">Agmarknet / data.gov.in synchronization</p>
+                      <h2>Market Price Management</h2>
+                    </div>
+                    <button
+                      type="button"
+                      className="approve-btn"
+                      onClick={triggerPriceRefresh}
+                      disabled={priceRefreshing || priceSync?.status === 'In Progress'}
+                    >
+                      {priceRefreshing || priceSync?.status === 'In Progress'
+                        ? 'Synchronizing...'
+                        : 'Refresh Market Prices Now'}
+                    </button>
+                  </div>
+
+                  <div className="admin-overview-grid admin-sync-stats">
+                    <article className="admin-stat-card compact">
+                      <span>Sync Status</span>
+                      <strong>
+                        <span className={`status-pill ${String(priceSync?.status || 'pending').toLowerCase().replace(/\s+/g, '-')}`}>
+                          {priceRefreshing ? 'In Progress' : (priceSync?.status || 'Loading...')}
+                        </span>
+                      </strong>
+                    </article>
+                    <article className="admin-stat-card compact">
+                      <span>Last Successful Sync</span>
+                      <strong className="sync-time-value">{formatDate(priceSync?.lastSuccessAt)}</strong>
+                    </article>
+                    <article className="admin-stat-card compact">
+                      <span>Next Scheduled Refresh</span>
+                      <strong className="sync-time-value">
+                        {priceSync?.refreshMode === 'MANUAL' ? 'Manual refresh only' : formatDate(priceSync?.nextScheduledAt)}
+                      </strong>
+                    </article>
+                    <article className="admin-stat-card compact">
+                      <span>Active Market Rows</span>
+                      <strong>{priceSync?.activeRecordCount ?? 0}</strong>
+                    </article>
+                  </div>
+
+                  <div className="sync-counts-strip">
+                    <span>Fetched: <strong>{priceSync?.lastFetched ?? 0}</strong></span>
+                    <span>Inserted: <strong>{priceSync?.lastInserted ?? 0}</strong></span>
+                    <span>Updated: <strong>{priceSync?.lastUpdated ?? 0}</strong></span>
+                    <span>Deleted: <strong>{priceSync?.lastDeleted ?? 0}</strong></span>
+                    <span>Skipped: <strong>{priceSync?.lastSkipped ?? 0}</strong></span>
+                  </div>
+
+                  {priceSync?.lastError && (
+                    <div className="sync-error-banner">
+                      <strong>Last Sync Error:</strong> {priceSync.lastError}
+                    </div>
+                  )}
+
+                  <form className="sync-schedule-form" onSubmit={savePriceSchedule}>
+                    <label>
+                      Refresh Frequency
+                      <select value={scheduleMode} onChange={(e) => setScheduleMode(e.target.value)}>
+                        <option value="DAILY">Daily (Automatic)</option>
+                        <option value="MANUAL">Manual refresh</option>
+                      </select>
+                    </label>
+                    {scheduleMode === 'DAILY' && (
+                      <label>
+                        Daily Refresh Time (IST)
+                        <input type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} required />
+                      </label>
+                    )}
+                    <button type="submit" className="approve-btn" disabled={savingSchedule}>
+                      {savingSchedule ? 'Saving...' : 'Save Schedule'}
+                    </button>
+                  </form>
+                </div>
+
+                <div className="admin-detail-card">
+                  <div className="card-heading-row">
+                    <h2>Synchronization Logs</h2>
+                    <span>{(priceSync?.logs || []).length} recent runs</span>
+                  </div>
+                  {(priceSync?.logs || []).length === 0 ? (
+                    <p className="empty-state-text">No synchronization runs recorded yet.</p>
+                  ) : (
+                    <div className="sync-log-table-wrap">
+                      <table className="sync-log-table">
+                        <thead>
+                          <tr>
+                            <th>Started</th>
+                            <th>Trigger</th>
+                            <th>Status</th>
+                            <th>Fetched</th>
+                            <th>Inserted</th>
+                            <th>Updated</th>
+                            <th>Deleted</th>
+                            <th>Details</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {priceSync.logs.map((logItem) => (
+                            <tr key={logItem.id}>
+                              <td>{formatDate(logItem.startedAt)}</td>
+                              <td>{logItem.triggerType} ({logItem.triggeredBy || 'SYSTEM'})</td>
+                              <td>
+                                <span className={`status-pill ${String(logItem.status || '').toLowerCase().replace(/\s+/g, '-')}`}>
+                                  {logItem.status}
+                                </span>
+                              </td>
+                              <td>{logItem.recordsFetched}</td>
+                              <td>{logItem.recordsInserted}</td>
+                              <td>{logItem.recordsUpdated}</td>
+                              <td>{logItem.recordsDeleted}</td>
+                              <td className="sync-log-error-cell">{logItem.errorMessage || 'OK'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {activeTab === 'catalog' && (
+              <section className="admin-split-panel catalog-management-panel">
+                <div className="admin-list-card">
+                  <div className="card-heading-row">
+                    <h2>Product Categories ({categories.length})</h2>
+                    {editingCategoryId && (
+                      <button type="button" className="catalog-secondary-btn" onClick={resetCategoryForm}>New Category</button>
+                    )}
+                  </div>
+                  <form className="catalog-form" onSubmit={saveCategory}>
+                    <input
+                      type="text"
+                      placeholder="Category name (English)*"
+                      value={categoryForm.name}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
+                      required
+                    />
+                    <input
+                      type="text"
+                      placeholder="Tamil name (தமிழ்)"
+                      value={categoryForm.tamilName}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, tamilName: e.target.value })}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Description"
+                      value={categoryForm.description}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
+                    />
+                    <button type="submit" className="approve-btn" disabled={savingCatalog}>
+                      {savingCatalog ? 'Saving...' : editingCategoryId ? 'Update Category' : 'Add Category'}
+                    </button>
+                  </form>
+
+                  <div className="admin-record-list">
+                    {categories.map((cat) => (
+                      <div key={cat.id} className="admin-record-item catalog-item-row">
+                        <div>
+                          <strong>{cat.name}{cat.tamilName ? ` (${cat.tamilName})` : ''}</strong>
+                          <p>{cat.description || 'No description'}</p>
+                        </div>
+                        <div className="catalog-row-actions">
+                          <span className={`status-pill ${cat.active ? 'active' : 'inactive'}`}>
+                            {cat.active ? 'Active' : 'Inactive'}
+                          </span>
+                          <button type="button" className="catalog-secondary-btn" disabled={savingCatalog} onClick={() => startEditCategory(cat)}>Edit</button>
+                          <button type="button" className="catalog-secondary-btn" disabled={savingCatalog} onClick={() => toggleCategoryStatus(cat)}>
+                            {cat.active ? 'Deactivate' : 'Activate'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="admin-detail-card">
+                  <div className="card-heading-row">
+                    <h2>Crops &amp; Products ({filteredCatalogCrops.length})</h2>
+                    {editingCropId && (
+                      <button type="button" className="catalog-secondary-btn" onClick={resetCropForm}>New Crop</button>
+                    )}
+                  </div>
+                  <form className="catalog-form two-col" onSubmit={saveCrop}>
+                    <input
+                      type="text"
+                      placeholder="Crop name (English)*"
+                      value={cropForm.name}
+                      onChange={(e) => setCropForm({ ...cropForm, name: e.target.value })}
+                      required
+                    />
+                    <input
+                      type="text"
+                      placeholder="Tamil name (தமிழ்)"
+                      value={cropForm.tamilName}
+                      onChange={(e) => setCropForm({ ...cropForm, tamilName: e.target.value })}
+                    />
+                    <select
+                      value={cropForm.categoryId}
+                      onChange={(e) => setCropForm({ ...cropForm, categoryId: e.target.value })}
+                    >
+                      <option value="">Select category</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>{cat.name}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Agmarknet commodity name"
+                      value={cropForm.agmarknetCommodity}
+                      onChange={(e) => setCropForm({ ...cropForm, agmarknetCommodity: e.target.value })}
+                    />
+                    <input
+                      type="text"
+                      className="full-span"
+                      placeholder="Agmarknet aliases (comma-separated)"
+                      value={cropForm.commodityAliases}
+                      onChange={(e) => setCropForm({ ...cropForm, commodityAliases: e.target.value })}
+                    />
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="Min price / kg (₹)*"
+                      value={cropForm.minPricePerKg}
+                      onChange={(e) => setCropForm({ ...cropForm, minPricePerKg: e.target.value })}
+                      required
+                    />
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="Shelf life (hours)*"
+                      value={cropForm.shelfLifeHours}
+                      onChange={(e) => setCropForm({ ...cropForm, shelfLifeHours: e.target.value })}
+                      required
+                    />
+                    <button type="submit" className="approve-btn full-span" disabled={savingCatalog}>
+                      {savingCatalog ? 'Saving...' : editingCropId ? 'Update Crop' : 'Add Crop'}
+                    </button>
+                  </form>
+
+                  <div className="catalog-filter-row">
+                    <input
+                      type="text"
+                      placeholder="Search crops or Agmarknet names..."
+                      value={catalogSearch}
+                      onChange={(e) => setCatalogSearch(e.target.value)}
+                    />
+                    <select value={catalogCategoryFilter} onChange={(e) => setCatalogCategoryFilter(e.target.value)}>
+                      <option value="">All categories</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={String(cat.id)}>{cat.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="admin-record-list catalog-crop-list">
+                    {filteredCatalogCrops.map((crop) => (
+                      <div key={crop.id} className="admin-record-item catalog-item-row">
+                        <div>
+                          <strong>{crop.name}{crop.tamilName ? ` (${crop.tamilName})` : ''}</strong>
+                          <p>
+                            {crop.categoryName || 'Uncategorized'} · Agmarknet: {crop.agmarknetCommodity || crop.name} · Min ₹{crop.minPricePerKg}/kg · Shelf {crop.shelfLifeHours}h
+                          </p>
+                        </div>
+                        <div className="catalog-row-actions">
+                          <span className={`status-pill ${crop.active ? 'active' : 'inactive'}`}>
+                            {crop.active ? 'Active' : 'Inactive'}
+                          </span>
+                          <button type="button" className="catalog-secondary-btn" disabled={savingCatalog} onClick={() => startEditCrop(crop)}>Edit</button>
+                          <button type="button" className="catalog-secondary-btn" disabled={savingCatalog} onClick={() => toggleCropStatus(crop)}>
+                            {crop.active ? 'Deactivate' : 'Activate'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </section>
             )}
 

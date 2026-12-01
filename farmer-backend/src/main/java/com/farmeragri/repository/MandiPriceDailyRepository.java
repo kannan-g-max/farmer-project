@@ -11,8 +11,9 @@ import java.util.Optional;
 
 public interface MandiPriceDailyRepository extends JpaRepository<MandiPriceDaily, Long> {
 
-    Optional<MandiPriceDaily> findByMarketAndCommodityAndVarietyAndGradeAndArrivalDate(
-            String market, String commodity, String variety, String grade, LocalDate arrivalDate);
+    Optional<MandiPriceDaily> findByStateIgnoreCaseAndDistrictIgnoreCaseAndMarketIgnoreCaseAndCommodityIgnoreCaseAndVarietyIgnoreCaseAndGradeIgnoreCaseAndArrivalDate(
+            String state, String district, String market, String commodity, String variety, String grade,
+            LocalDate arrivalDate);
 
     @Query("select max(p.arrivalDate) from MandiPriceDaily p "
             + "where lower(p.state) = lower(:state) and lower(p.district) = lower(:district) "
@@ -36,4 +37,7 @@ public interface MandiPriceDailyRepository extends JpaRepository<MandiPriceDaily
     @Query("select distinct p.commodity from MandiPriceDaily p "
             + "where lower(p.state) = lower(:state) order by p.commodity")
     List<String> findDistinctCommoditiesByState(@Param("state") String state);
+
+    @Query("select distinct p.commodity from MandiPriceDaily p order by p.commodity")
+    List<String> findDistinctCommodities();
 }

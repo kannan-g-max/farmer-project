@@ -8,6 +8,7 @@ import lombok.Getter;
 public class FarmerProfileResponse {
     private Long id;
     private String name;
+    private String district;
     private String location;
     private Double latitude;
     private Double longitude;

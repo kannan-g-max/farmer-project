@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Entity
 @Table(name = "mandi_price_daily", uniqueConstraints = @UniqueConstraint(
-        name = "uk_mandi_price_daily_market_crop_date",
-        columnNames = {"market", "commodity", "variety", "grade", "arrival_date"}))
+        name = "uk_mandi_price_daily_location_crop_date",
+        columnNames = {"state", "district", "market", "commodity", "variety", "grade", "arrival_date"}))
 public class MandiPriceDaily {
 
     @Id

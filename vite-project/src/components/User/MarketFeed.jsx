@@ -23,6 +23,8 @@ const MarketFeed = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [marketAverages, setMarketAverages] = useState({});
+  const [categories, setCategories] = useState(['All', 'Vegetables', 'Fruits', 'Others']);
 
   const [cartItems, setCartItems] = useState(() => {
     const savedCart = localStorage.getItem('user_cart');
@@ -38,6 +40,7 @@ const MarketFeed = () => {
   const getDescription = (item) => item.description || 'Fresh harvest directly from fields.';
   const getCategory = (item) => item.category || 'Others';
   const getUnit = (item) => item.unit || 'kg';
+  const getBenchmark = (item) => marketAverages[`${item.cropId}:${item.farmerDistrict}`];
 
   const refreshFeed = useCallback(async () => {
     setError('');
@@ -57,6 +60,17 @@ const MarketFeed = () => {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    fetch('http://localhost:8080/api/categories')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setCategories(['All', ...data.map((c) => c.name), 'Others']);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -84,6 +98,42 @@ const MarketFeed = () => {
       window.removeEventListener('products-updated', onProductsUpdated);
     };
   }, [activeTab, refreshFeed]);
+
+  // The feed polls every few seconds. Derive a stable key so benchmarks are only
+  // refetched when the set of crop/district pairs actually changes.
+  const benchmarkKey = useMemo(() => feedItems
+    .filter((item) => item.cropId && item.farmerDistrict)
+    .map((item) => `${item.cropId}::${item.farmerDistrict.trim()}`)
+    .filter((value, index, values) => values.indexOf(value) === index)
+    .sort()
+    .join('|'), [feedItems]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const pairs = benchmarkKey ? benchmarkKey.split('|').map((value) => {
+      const [cropId, district] = value.split('::');
+      return { cropId, district };
+    }) : [];
+    const token = localStorage.getItem('token');
+
+    Promise.all(pairs.map(async ({ cropId, district }) => {
+      const key = `${cropId}:${district}`;
+      const params = new URLSearchParams({ cropId, district });
+      try {
+        const response = await fetch(`http://localhost:8080/api/price/benchmark?${params}`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        const result = await response.json().catch(() => ({}));
+        return [key, response.ok ? result : { noData: true }];
+      } catch {
+        return [key, { noData: true }];
+      }
+    })).then((entries) => {
+      if (!cancelled) setMarketAverages(Object.fromEntries(entries));
+    });
+
+    return () => { cancelled = true; };
+  }, [benchmarkKey]);
 
   const handleAddToCart = (product) => {
     const productId = product.id;
@@ -153,7 +203,7 @@ const MarketFeed = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: '10px', marginTop: '12px' }}>
                 <div className="category-chips-row" style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '5px' }}>
-                  {['All', 'Vegetables', 'Fruits', 'Others'].map((cat) => (
+                  {categories.map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
@@ -206,6 +256,21 @@ const MarketFeed = () => {
                           <h3>{getProductName(item)}</h3>
                           <span className="price-neon">₹{getPrice(item)} / {getUnit(item)}</span>
                         </div>
+                        {getBenchmark(item) && !getBenchmark(item).noData && (
+                          <span className="market-average-chip">
+                            <span>Mandi modal ₹{Number(getBenchmark(item).modalPerKg).toFixed(2)}/kg</span>
+                            <span> · Min ₹{Number(getBenchmark(item).minPerKg).toFixed(2)} / Max ₹{Number(getBenchmark(item).maxPerKg).toFixed(2)}</span>
+                            <span> · As of {new Date(getBenchmark(item).asOfDate).toLocaleDateString('en-IN')}</span>
+                            <small style={{ display: 'block', fontSize: '10px', color: '#86efac' }}>
+                              {getBenchmark(item).attribution}
+                            </small>
+                          </span>
+                        )}
+                        {getBenchmark(item)?.noData && (
+                          <small style={{ color: '#9ca3af', fontSize: '11px' }}>
+                            No mandi benchmark available for this crop and district yet. Farmers can still set their own price.
+                          </small>
+                        )}
                         <p className="description-text">
                           <span className="bold-author">{getFarmerName(item)}</span> {getDescription(item)}
                         </p>

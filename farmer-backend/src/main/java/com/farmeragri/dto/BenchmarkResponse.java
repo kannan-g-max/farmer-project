@@ -9,5 +9,7 @@ public record BenchmarkResponse(
         BigDecimal maxPerKg,
         LocalDate asOfDate,
         String level,
-        String attribution) {
+        String market,
+        String attribution,
+        boolean noData) {
 }

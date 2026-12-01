@@ -15,4 +15,5 @@ public class DataGovProperties {
     private String resourceId = "9ef84268-d588-465a-a308-a864a43d0070";
     private String state = "Tamil Nadu";
     private int pageSize = 500;
+    private int maxPages = 25;
 }

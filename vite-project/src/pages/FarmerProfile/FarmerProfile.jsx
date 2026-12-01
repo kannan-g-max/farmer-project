@@ -24,6 +24,8 @@ const FarmerProfile = () => {
   const [editProdPrice, setEditProdPrice] = useState('');
   const [editProdCategory, setEditProdCategory] = useState('Vegetables');
   const [editProdDesc, setEditProdDesc] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [categoryLoadError, setCategoryLoadError] = useState(false);
 
   const handleStartEdit = (product) => {
     setEditingProduct(product);
@@ -86,6 +88,21 @@ const FarmerProfile = () => {
       alert('Error updating product');
     }
   };
+
+  useEffect(() => {
+    fetch('http://localhost:8080/api/categories')
+      .then((res) => {
+        if (!res.ok) throw new Error('Unable to load categories');
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setCategories(data);
+          setCategoryLoadError(false);
+        }
+      })
+      .catch(() => setCategoryLoadError(true));
+  }, []);
 
   const fetchProfile = async () => {
     try {
@@ -720,15 +737,34 @@ const FarmerProfile = () => {
 
             <div className="form-group" style={{ width: '100%', marginBottom: '15px', textAlign: 'left' }}>
               <label style={{ display: 'block', marginBottom: '5px', fontSize: '13px', color: '#aaa' }}>Category*</label>
+              {categoryLoadError && (
+                <small style={{ display: 'block', marginBottom: '6px', color: '#fca5a5' }}>
+                  Categories could not be loaded. The existing category is kept until you choose another.
+                </small>
+              )}
               <select
                 value={editProdCategory}
                 onChange={(e) => setEditProdCategory(e.target.value)}
                 className="edit-input"
                 style={{ width: '100%', height: '42px', boxSizing: 'border-box', background: '#1c1c1e', color: '#fff', border: '1px solid #333' }}
               >
-                <option value="Vegetables">Vegetables</option>
-                <option value="Fruits">Fruits</option>
-                <option value="Others">Others</option>
+                {categories.length > 0 || categoryLoadError ? (
+                  <>
+                    {editProdCategory && !categories.some((cat) => cat.name === editProdCategory) && (
+                      <option value={editProdCategory}>{editProdCategory} (current)</option>
+                    )}
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.name}>{cat.name}</option>
+                    ))}
+                    <option value="Others">Others</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="Vegetables">Vegetables</option>
+                    <option value="Fruits">Fruits</option>
+                    <option value="Others">Others</option>
+                  </>
+                )}
               </select>
             </div>
 
