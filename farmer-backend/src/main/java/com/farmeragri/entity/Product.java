@@ -34,14 +34,30 @@ public class Product {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "crop_id")
+    private Long cropId;
+
     @Column(nullable = false)
     private Double price;
+
+    @Column(nullable = false)
+    private Double quantity;
+
+    @Column(nullable = false)
+    private String unit;
+
+    @Column(nullable = false)
+    private String category;
 
     @Column
     private String description;
 
     @Column
     private String imageUrl;
+
+    @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT true")
+    @Builder.Default
+    private Boolean inStock = true;
 
     @Column
     private LocalDateTime createdAt;
@@ -50,6 +66,15 @@ public class Product {
     public void prePersist() {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
+        }
+        if (inStock == null) {
+            inStock = true;
+        }
+        if (unit == null || unit.isBlank()) {
+            unit = "kg";
+        }
+        if (category == null || category.isBlank()) {
+            category = "Others";
         }
     }
 }

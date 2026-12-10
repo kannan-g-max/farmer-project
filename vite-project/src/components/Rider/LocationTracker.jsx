@@ -1,4 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Navigation,
+  RefreshCw,
+  MapPin,
+  Info,
+  Radio,
+} from 'lucide-react';
 import './LocationTracker.css';
 
 export default function LocationTracker() {
@@ -6,8 +13,23 @@ export default function LocationTracker() {
   const [statusText, setStatusText] = useState('Initializing GPS tracking...');
   const [isTracking, setIsTracking] = useState(false);
 
+  const updateBackendLocation = useCallback(async (lat, lon) => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+      await fetch(`http://localhost:8080/api/rider/location?latitude=${lat}&longitude=${lon}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+    } catch (err) {
+      console.error("Failed to update telemetry location:", err);
+    }
+  }, []);
+
   // Function to capture live coordinates
-  const startTracking = () => {
+  const startTracking = useCallback(() => {
     if (!navigator.geolocation) {
       setStatusText('Geolocation is not supported by your browser.');
       return;
@@ -19,11 +41,14 @@ export default function LocationTracker() {
     // watchPosition will dynamically update if rider moves on road
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
+        const lat = position.coords.latitude.toFixed(6);
+        const lon = position.coords.longitude.toFixed(6);
         setCoordinates({
-          latitude: position.coords.latitude.toFixed(6),
-          longitude: position.coords.longitude.toFixed(6)
+          latitude: lat,
+          longitude: lon
         });
         setStatusText('Live Core Tracking Active');
+        updateBackendLocation(lat, lon);
       },
       (error) => {
         setIsTracking(false);
@@ -45,41 +70,68 @@ export default function LocationTracker() {
     );
 
     return watchId;
-  };
+  }, [updateBackendLocation]);
 
   useEffect(() => {
     const watchId = startTracking();
-    
+
     // Cleanup tracing when switching components
     return () => {
-      if (watchId) navigator.geolocation.clearWatch(watchId);
+      if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
     };
-  }, []);
+  }, [startTracking]);
 
   return (
-    <div className="location-tracking-card">
+    <section className="location-tracking-card" aria-label="Live GPS Tracking">
+      <div className="tracker-mustard-accent" aria-hidden="true" />
+
       <div className="tracker-header">
-        <div className="pulse-indicator-node">
-          <span className={`pulse-dot ${isTracking ? 'online' : 'offline'}`}></span>
-          <span className="status-label">{statusText}</span>
+        <div className="tracker-title-group">
+          <span className="tracker-icon-badge" aria-hidden="true">
+            <Navigation size={18} />
+          </span>
+          <div>
+            <div className="tracker-title-row">
+              <span className="tracker-heading-label">Live GPS Tracking</span>
+              <span className={`tracker-status-pill ${isTracking ? 'is-online' : 'is-offline'}`}>
+                <span className={`pulse-dot ${isTracking ? 'online' : 'offline'}`} aria-hidden="true" />
+                <span>{isTracking ? 'Online' : 'Offline'}</span>
+              </span>
+            </div>
+            <p className="status-label">{statusText}</p>
+          </div>
         </div>
-        <button className="refresh-gps-btn" onClick={startTracking}>🔄 Recalibrate GPS</button>
+
+        <button type="button" className="refresh-gps-btn" onClick={startTracking}>
+          <RefreshCw size={14} aria-hidden="true" />
+          <span>Recalibrate GPS</span>
+        </button>
       </div>
 
       <div className="coordinates-data-grid">
         <div className="coord-data-box">
-          <small>Latitude Reference</small>
+          <div className="coord-label-row">
+            <MapPin size={14} aria-hidden="true" />
+            <small>Latitude</small>
+          </div>
           <h4>{coordinates.latitude ? `${coordinates.latitude}° N` : '---'}</h4>
         </div>
+
         <div className="coord-data-box">
-          <small>Longitude Reference</small>
+          <div className="coord-label-row">
+            <Radio size={14} aria-hidden="true" />
+            <small>Longitude</small>
+          </div>
           <h4>{coordinates.longitude ? `${coordinates.longitude}° E` : '---'}</h4>
         </div>
       </div>
 
       <div className="geo-fence-meta">
-        ℹ️ This telemetry matrix matches real-time orders within your selected operational range configuration.
+        <Info size={15} aria-hidden="true" />
+        <span>
+          Real-time rider location tracking automatically syncs your coordinates to match nearby farm pickups within your selected radius.
+        </span>
       </div>
-    </div>
+    </section>
   );
 }

@@ -52,6 +52,12 @@ public class SecurityConfig {
                                 "/",
                                 "/api/farmer/signin",
                                 "/api/public/signin",
+                                "/api/rider/signin",
+                            "/api/admin/signin",
+                                "/api/farmer/register",
+                                "/api/public/register",
+                                "/api/rider/register",
+                                "/api/registration/districts",
                                 "/api/farmer/apply",
                                 "/api/health",
                                 "/uploads/**",
@@ -60,8 +66,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/api/products/feed",
                                 "/api/farmer/*/products",
-                                "/api/farmer/*/profile"
+                                "/api/farmer/*/profile",
+                                "/api/public/*/profile",
+                                "/api/categories",
+                                "/api/crops"
                         ).permitAll()
+                        .requestMatchers("/api/admin/price/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/categories/**", "/api/admin/crops/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/registrations/**").hasRole("ADMIN")
+                        .requestMatchers("/api/verification-documents/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

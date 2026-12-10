@@ -1,165 +1,576 @@
+/* FarmerAGRI – Warm Food Theme Rider Dashboard */
 .rider-dashboard-layout {
   display: flex;
-  width: 100vw;
+  width: 100%;
+  min-height: 100vh;
   height: 100vh;
-  background-color: #0b0c0d; /* Ultra dark mode match */
-  color: #e5e7eb;
+  background-color: #FFF8F0;
+  color: #2B1A12;
   overflow: hidden;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
 }
 
-/* SIDEBAR STYLES */
+/* SIDEBAR STYLES – Roast Brown */
 .rider-sidebar {
-  width: 260px;
-  background-color: #111314;
-  border-right: 1px solid #2e3235;
+  width: 272px;
+  height: 100vh;
+  flex-shrink: 0;
+  position: relative;
+  background: linear-gradient(175deg, #2B1A12 0%, #22140D 65%, #190E09 100%);
+  color: #FFF8F0;
+  border-right: 1px solid rgba(242, 193, 78, 0.24);
+  padding: 26px 18px 22px;
   display: flex;
   flex-direction: column;
-  padding: 24px 16px;
   justify-content: space-between;
+  box-sizing: border-box;
+  overflow: hidden;
+  z-index: 40;
+  box-shadow: 8px 0 32px rgba(43, 26, 18, 0.16);
+}
+
+.rider-sidebar-glow {
+  position: absolute;
+  top: -72px;
+  right: -72px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 193, 78, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.sidebar-brand-zone {
+  position: relative;
+  z-index: 1;
+  padding: 4px 6px 20px;
+  border-bottom: 1px solid rgba(255, 248, 240, 0.12);
+  margin-bottom: 18px;
+}
+
+.rider-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rider-brand-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #C0391B 0%, #D9532F 60%, #F2C14E 135%);
+  color: #FFF8F0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  flex-shrink: 0;
 }
 
 .sidebar-brand-zone h2 {
-  font-size: 1.4rem;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.32rem;
   margin: 0;
-  color: #fff;
-  font-weight: 700;
+  color: #FFF8F0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .sidebar-brand-zone h2 span {
-  color: #22c55e; /* App custom green setup */
+  color: #F2C14E;
 }
 
 .role-pill {
   display: inline-block;
-  background: #22c55e;
-  color: #000;
+  background: #F2C14E;
+  color: #2B1A12;
   font-size: 0.65rem;
   font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
   margin-top: 4px;
+  letter-spacing: 0.08em;
+}
+
+.rider-brand-tagline {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  font-weight: 600;
   letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(242, 193, 78, 0.85);
 }
 
 .sidebar-menu-links {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 40px;
-  flex-grow: 1;
+  gap: 8px;
+  flex: 1 1 auto;
 }
 
 .menu-item-btn {
+  width: 100%;
   background: transparent;
-  border: none;
-  color: #9ca3af;
+  border: 1px solid transparent;
+  color: rgba(255, 248, 240, 0.78);
   text-align: left;
-  padding: 12px 16px;
+  padding: 11px 14px;
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+.menu-icon-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 248, 240, 0.08);
+  color: rgba(255, 248, 240, 0.86);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.menu-item-label {
+  flex: 1 1 auto;
+}
+
+.menu-active-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F2C14E;
+  box-shadow: 0 0 0 4px rgba(242, 193, 78, 0.22);
 }
 
 .menu-item-btn:hover {
-  background: #1c1f21;
-  color: #fff;
+  background: rgba(255, 248, 240, 0.09);
+  color: #FFF8F0;
+  transform: translateX(3px);
+}
+
+.menu-item-btn:hover .menu-icon-wrap {
+  background: rgba(242, 193, 78, 0.2);
+  color: #F2C14E;
 }
 
 .menu-item-btn.active-tab {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: linear-gradient(135deg, #C0391B 0%, #A93016 100%);
+  border-color: rgba(242, 193, 78, 0.42);
+  color: #FFFFFF;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+}
+
+.menu-item-btn.active-tab .menu-icon-wrap {
+  background: rgba(255, 248, 240, 0.18);
+  color: #FFF8F0;
 }
 
 .sidebar-footer-zone {
-  border-top: 1px solid #2e3235;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding-top: 16px;
+  border-top: 1px solid rgba(255, 248, 240, 0.12);
+}
+
+.rider-dispatch-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 248, 240, 0.06);
+  border: 1px solid rgba(242, 193, 78, 0.22);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 248, 240, 0.82);
+}
+
+.rider-dispatch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #F2C14E;
+  flex-shrink: 0;
 }
 
 .logout-btn-action {
   width: 100%;
-  background: transparent;
-  border: 1px solid #ef4444;
-  color: #ef4444;
-  padding: 10px;
-  border-radius: 8px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: rgba(255, 248, 240, 0.08);
+  border: 1px solid rgba(242, 193, 78, 0.3);
+  color: #FFF8F0;
+  padding: 12px 16px;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
 }
 
 .logout-btn-action:hover {
-  background: #ef4444;
-  color: #fff;
+  background: #C0391B;
+  border-color: #C0391B;
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
-/* MAIN VIEWPORT PANELS */
+/* MAIN VIEWPORT – Warm Cream */
 .rider-main-viewport {
-  flex-grow: 1;
-  padding: 30px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100vh;
+  background-color: #FFF8F0;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(242, 193, 78, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 88% 85%, rgba(192, 57, 27, 0.08) 0%, transparent 42%),
+    linear-gradient(160deg, #FFF8F0 0%, #FDF3E7 58%, #FFFDF9 100%);
+  padding: 32px clamp(16px, 3vw, 40px) 60px;
   overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
 }
 
-.view-fade-in {
-  animation: fadeIn 0.35s ease-in-out;
+.rider-main-viewport::-webkit-scrollbar {
+  width: 8px;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+.rider-main-viewport::-webkit-scrollbar-track {
+  background: rgba(43, 26, 18, 0.05);
 }
 
-/* EARNINGS SPECIFIC PANEL */
-.earnings-portal-card h2 {
-  color: #fff;
-  font-size: 1.6rem;
-  margin-top: 0;
-  margin-bottom: 6px;
+.rider-main-viewport::-webkit-scrollbar-thumb {
+  background: rgba(192, 57, 27, 0.28);
+  border-radius: 999px;
 }
 
-.earnings-portal-card p {
-  color: #9ca3af;
-  font-size: 0.95rem;
+.rider-main-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(192, 57, 27, 0.48);
+}
+
+.rider-viewport-inner {
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.rider-welcome-banner {
   margin-bottom: 24px;
 }
 
-.earnings-stats-grid {
-  max-width: 500px;
-}
-
-.stat-box-neon {
-  background: #181a1b;
-  border: 1px solid #2e3235;
-  border-radius: 12px;
-  padding: 30px;
-  text-align: center;
-  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5);
-}
-
-.stat-box-neon small {
-  color: #9ca3af;
-  font-size: 0.85rem;
+.rider-welcome-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(242, 193, 78, 0.28);
+  border: 1px solid rgba(242, 193, 78, 0.65);
+  color: #6B4709;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  margin-bottom: 8px;
 }
 
-.stat-box-neon h3 {
-  font-size: 3rem;
-  color: #22c55e;
-  margin: 12px 0;
+.rider-welcome-copy h1 {
+  margin: 0;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.3rem);
   font-weight: 800;
-  text-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+  color: #2B1A12;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.rider-welcome-copy p {
+  margin: 6px 0 0;
+  font-size: 0.96rem;
+  color: #806F63;
+}
+
+.view-fade-in {
+  animation: riderFadeIn 0.3s ease-out both;
+}
+
+@keyframes riderFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* EARNINGS PORTAL */
+.earnings-portal-card {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #EADFD3;
+  border-radius: 24px;
+  padding: clamp(22px, 3.4vw, 34px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 20px 44px rgba(43, 26, 18, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.earnings-portal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #EADFD3;
+}
+
+.earnings-title-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(242, 193, 78, 0.28);
+  border: 1px solid rgba(242, 193, 78, 0.65);
+  color: #8B5B0B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.earnings-portal-header h2 {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  color: #2B1A12;
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+
+.earnings-portal-header p {
+  color: #806F63;
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.earnings-stats-grid {
+  max-width: 520px;
+}
+
+.stat-box-warm {
+  background: linear-gradient(145deg, #FFF8F0 0%, #FFFFFF 100%);
+  border: 1px solid #EADFD3;
+  border-left: 5px solid #F2C14E;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 14px 32px rgba(43, 26, 18, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-box-warm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(43, 26, 18, 0.1);
+}
+
+.stat-box-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat-label-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #806F63;
+}
+
+.stat-mustard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(242, 193, 78, 0.26);
+  border: 1px solid rgba(242, 193, 78, 0.65);
+  color: #6B4709;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.stat-amount-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-rupee-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(192, 57, 27, 0.12);
+  color: #C0391B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-amount-row h3 {
+  margin: 0;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
+  font-weight: 800;
+  color: #2B1A12;
+  line-height: 1;
+}
+
+.stat-footer-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid #EADFD3;
+  color: #3F6E31;
 }
 
 .payout-subtext {
-  display: block;
-  font-size: 0.8rem;
-  color: #6b7280;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #806F63;
   line-height: 1.4;
+}
+
+/* MOBILE TOPBAR & DRAWER */
+.rider-mobile-topbar {
+  display: none;
+}
+
+.rider-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .rider-dashboard-layout {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .rider-mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    padding: 0 16px;
+    background: rgba(43, 26, 18, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(242, 193, 78, 0.25);
+    z-index: 50;
+    box-shadow: 0 6px 20px rgba(43, 26, 18, 0.2);
+  }
+
+  .rider-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rider-mobile-brand .rider-brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .rider-brand-wordmark {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #FFF8F0;
+  }
+
+  .rider-brand-wordmark span {
+    color: #F2C14E;
+  }
+
+  .rider-mobile-brand .role-pill {
+    margin-top: 0;
+  }
+
+  .rider-mobile-menu-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(242, 193, 78, 0.36);
+    background: rgba(255, 248, 240, 0.08);
+    color: #FFF8F0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .rider-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 26, 18, 0.45);
+    backdrop-filter: blur(3px);
+    z-index: 44;
+  }
+
+  .rider-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 55;
+  }
+
+  .rider-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .rider-main-viewport {
+    height: auto;
+    min-height: 100vh;
+    padding: 84px 16px 40px;
+  }
 }

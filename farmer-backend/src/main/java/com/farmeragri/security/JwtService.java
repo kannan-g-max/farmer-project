@@ -3,6 +3,7 @@ package com.farmeragri.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -16,11 +17,18 @@ import java.util.Map;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret:${app.jwt.secret:farmeragri-local-development-secret-change-me}}")
+    @Value("${jwt.secret}")
     private String secret;
 
-    @Value("${jwt.expiration:${app.jwt.expiration-millis:604800000}}")
+    @Value("${jwt.expiration:604800000}")
     private long expirationMillis;
+
+    @PostConstruct
+    void validateSecret() {
+        if (secret == null || secret.isBlank() || secret.startsWith("REPLACE_WITH_")) {
+            throw new IllegalStateException("JWT_SECRET must be configured with a secure secret in environment or .env");
+        }
+    }
 
     public String generateToken(String subject, Long userId, String role) {
         long now = System.currentTimeMillis();

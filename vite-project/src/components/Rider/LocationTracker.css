@@ -1,105 +1,240 @@
+/* FarmerAGRI – Warm Food Theme GPS Location Tracker */
 .location-tracking-card {
-  background: #181a1b;
-  border: 1px solid #2e3235;
-  border-radius: 12px;
-  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid #EADFD3;
+  border-radius: 22px;
+  padding: 22px;
   margin-bottom: 24px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  font-family: 'Inter', sans-serif;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 16px 36px rgba(43, 26, 18, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  color: #2B1A12;
+  box-sizing: border-box;
+}
+
+.tracker-mustard-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #C0391B 0%, #F2C14E 65%, #C0391B 100%);
 }
 
 .tracker-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
   margin-bottom: 18px;
 }
 
-.pulse-indicator-node {
+.tracker-title-group {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.tracker-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(192, 57, 27, 0.12);
+  border: 1px solid rgba(192, 57, 27, 0.25);
+  color: #C0391B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tracker-title-row {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tracker-heading-label {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #2B1A12;
+}
+
+.tracker-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tracker-status-pill.is-online {
+  background: rgba(63, 110, 49, 0.12);
+  border: 1px solid rgba(63, 110, 49, 0.28);
+  color: #3F6E31;
+}
+
+.tracker-status-pill.is-offline {
+  background: rgba(192, 57, 27, 0.12);
+  border: 1px solid rgba(192, 57, 27, 0.28);
+  color: #C0391B;
 }
 
 .pulse-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .pulse-dot.online {
-  background: #22c55e;
-  box-shadow: 0 0 10px #22c55e;
-  animation: radarPulse 1.6s infinite alternate;
+  background: #3F6E31;
+  box-shadow: 0 0 0 0 rgba(63, 110, 49, 0.55);
+  animation: radarPulse 1.6s infinite;
 }
 
 .pulse-dot.offline {
-  background: #ef4444;
-  box-shadow: 0 0 10px #ef4444;
+  background: #C0391B;
+  box-shadow: 0 0 0 3px rgba(192, 57, 27, 0.18);
 }
 
 @keyframes radarPulse {
-  from { transform: scale(0.9); opacity: 0.6; }
-  to { transform: scale(1.2); opacity: 1; }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(63, 110, 49, 0.55);
+  }
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 7px rgba(63, 110, 49, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(63, 110, 49, 0);
+  }
 }
 
 .status-label {
-  font-size: 0.9rem;
+  margin: 3px 0 0;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: #e5e7eb;
+  color: #806F63;
 }
 
 .refresh-gps-btn {
-  background: #1c1f21;
-  border: 1px solid #3a3f42;
-  color: #9ca3af;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #FFF8F0;
+  border: 1.5px solid #EADFD3;
+  color: #2B1A12;
+  padding: 9px 15px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
 }
 
 .refresh-gps-btn:hover {
-  background: #2e3235;
-  color: #fff;
+  background: #C0391B;
+  border-color: #C0391B;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.refresh-gps-btn:active {
+  transform: scale(0.98);
 }
 
 .coordinates-data-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .coord-data-box {
-  background: #111314;
-  border: 1px solid #2e3235;
-  padding: 12px 16px;
-  border-radius: 8px;
+  background: #FFF8F0;
+  border: 1px solid #EADFD3;
+  padding: 14px 16px;
+  border-radius: 16px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.coord-data-box:hover {
+  border-color: rgba(242, 193, 78, 0.9);
+  background: #FFFFFF;
+}
+
+.coord-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  color: #C0391B;
 }
 
 .coord-data-box small {
   display: block;
-  font-size: 0.7rem;
-  color: #6b7280;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #806F63;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 4px;
+  letter-spacing: 0.06em;
 }
 
 .coord-data-box h4 {
   margin: 0;
-  color: #38bdf8; /* Digital cyber blue style text */
-  font-size: 1.1rem;
-  font-family: monospace;
+  color: #2B1A12;
+  font-family: 'Outfit', 'Plus Jakarta Sans', monospace;
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .geo-fence-meta {
-  font-size: 0.75rem;
-  color: #6b7280;
-  line-height: 1.4;
-  border-top: 1px solid #2e3235;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #806F63;
+  line-height: 1.45;
+  border-top: 1px solid #EADFD3;
   padding-top: 12px;
+}
+
+.geo-fence-meta svg {
+  color: #C0391B;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 600px) {
+  .location-tracking-card {
+    padding: 18px;
+  }
+
+  .refresh-gps-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .coordinates-data-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 }

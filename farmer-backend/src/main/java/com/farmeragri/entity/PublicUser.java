@@ -37,11 +37,51 @@ public class PublicUser {
     @Column(nullable = false)
     private String password;
 
+    @Column
+    private String shopName;
+
+    @Column
+    private String shopAddress;
+
+    @Column(length = 20)
+    private String gstin;
+
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'APPROVED'")
+    private String status = "APPROVED";
+
+    @Column(columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    @Column
+    private String reviewedBy;
+
+    @Column
+    private LocalDateTime reviewedAt;
+
     @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'PUBLIC'")
     private String role;
 
     @Column(columnDefinition = "BOOLEAN DEFAULT true")
     private Boolean active;
+
+    @Column(unique = true)
+    private String phone;
+
+    @Column
+    private String location;
+
+    @Column
+    private Double latitude;
+
+    @Column
+    private Double longitude;
+
+    @Column(columnDefinition = "TEXT")
+    private String bio;
+
+    @Column(columnDefinition = "LONGTEXT")
+    private String profileImage;
 
     @Column
     private LocalDateTime createdAt;
@@ -53,6 +93,9 @@ public class PublicUser {
         }
         if (active == null) {
             active = Boolean.TRUE;
+        }
+        if (status == null) {
+            status = "APPROVED";
         }
         if (createdAt == null) {
             createdAt = LocalDateTime.now();

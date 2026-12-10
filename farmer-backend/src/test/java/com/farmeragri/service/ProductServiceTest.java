@@ -6,6 +6,7 @@ import com.farmeragri.entity.FarmerUser;
 import com.farmeragri.entity.Product;
 import com.farmeragri.repository.FarmerUserRepository;
 import com.farmeragri.repository.ProductRepository;
+import com.farmeragri.repository.PublicUserRepository;
 import com.farmeragri.security.JwtService;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.Test;
@@ -35,10 +36,19 @@ class ProductServiceTest {
     private FarmerUserRepository farmerUserRepository;
 
     @Mock
+    private PublicUserRepository publicUserRepository;
+
+    @Mock
     private FileStorageService fileStorageService;
 
     @Mock
     private JwtService jwtService;
+
+    @Mock
+    private AccountApprovalService accountApprovalService;
+
+    @Mock
+    private PriceSuggestionService priceSuggestionService;
 
     @InjectMocks
     private ProductService productService;
@@ -54,6 +64,7 @@ class ProductServiceTest {
                 .id(1L)
                 .farmerId("FARM001")
                 .name("Kannan")
+                .status("APPROVED")
                 .build();
         when(farmerUserRepository.findById(1L)).thenReturn(Optional.of(farmer));
 
@@ -71,7 +82,10 @@ class ProductServiceTest {
                 "Bearer token",
                 new MockMultipartFile("file", "tomato.jpg", "image/jpeg", "image-bytes".getBytes()),
                 "Tomato",
+                5.0,
+                "kg",
                 12.5,
+                "Vegetables",
                 "Fresh tomatoes"
         );
 
@@ -110,7 +124,7 @@ class ProductServiceTest {
                 .name("Ramesh")
                 .build();
 
-        when(productRepository.findByFarmerId(2L)).thenReturn(List.of(complete, incomplete));
+        when(productRepository.findByFarmerIdOrderByCreatedAtDesc(2L)).thenReturn(List.of(complete, incomplete));
         when(farmerUserRepository.findById(2L)).thenReturn(Optional.of(farmer));
 
         List<ProductDTO> products = productService.getFarmerProducts(2L);

@@ -1,54 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
 /* Main Layout */
 .desktop-agri-dashboard {
   display: flex;
-  background-color: #000;
+  background-color: #121212;
   min-height: 100vh;
-  width: 100vw;
-  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
-/* Login Page look (Sidebar illatha pothu) */
 .full-screen-auth {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  width: 100%;
+  min-height: 100vh;
   background-color: #121212;
-}
-.dashboard-content::-webkit-scrollbar-thumb {
-  background: rgba(0, 255, 127, 0.3);
-  border-radius: 10px;
-}
-.desktop-agri-dashboard {
-  display: flex;
-  width: 100vw;
-  height: 100vh;
-  background-color: #121212;
-  overflow: hidden; /* Main body scroll thadukkum */
 }
 
+.role-shell-content {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #0a0a0a;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Farmer Dashboard Content Canvas — Eco & Organic Oat */
 .dashboard-content {
-  margin-left: 260px; /* Sidebar gap */
-  flex-grow: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   height: 100vh;
-  background-color: #000;
-  
-  /* CENTER LOGIC */
+  background-color: #F5F1E6;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(63, 110, 49, 0.09) 0%, transparent 44%),
+    radial-gradient(circle at 90% 88%, rgba(201, 168, 106, 0.16) 0%, transparent 42%),
+    linear-gradient(160deg, #F5F1E6 0%, #EFE9D8 55%, #F8F5EE 100%);
+  color: #24331F;
+  font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
   display: flex;
   flex-direction: column;
-  align-items: center; /* Horizontally center */
-  justify-content: flex-start; /* Elements-ai top-la irunthu start pannum */
-  
-  /* TOP & BOTTOM GAP FIX */
-  padding-top: 40px;    /* Top gap-ai koraichachu (Munnadi 60px or higher irunthirukkum) */
-  padding-bottom: 60px; /* Kela konjam gap venum nu sonninga la, athukaga */
-  
-  overflow-y: auto; 
+  align-items: center;
+  justify-content: flex-start;
+  padding: 32px clamp(16px, 3vw, 40px) 64px;
+  overflow-y: auto;
+  overflow-x: hidden;
   box-sizing: border-box;
+  scroll-behavior: smooth;
 }
 
-/* Scrollbar hide - clean look */
 .dashboard-content::-webkit-scrollbar {
-  width: 0px;
+  width: 8px;
+}
+
+.dashboard-content::-webkit-scrollbar-track {
+  background: rgba(36, 51, 31, 0.05);
+}
+
+.dashboard-content::-webkit-scrollbar-thumb {
+  background: rgba(63, 110, 49, 0.25);
+  border-radius: 999px;
+}
+
+.dashboard-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(63, 110, 49, 0.42);
+}
+
+@media (max-width: 900px) {
+  .desktop-agri-dashboard {
+    flex-direction: column;
+  }
+
+  .dashboard-content {
+    height: auto;
+    min-height: 100vh;
+    padding: 84px 16px 40px;
+  }
 }

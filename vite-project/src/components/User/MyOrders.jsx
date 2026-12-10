@@ -1,53 +1,205 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import {
+  Package,
+  Calendar,
+  MapPin,
+  Sprout,
+  Truck,
+  CheckCircle2,
+  Clock,
+  Navigation,
+  Loader2,
+  User,
+} from 'lucide-react';
+import { motion as Motion, MotionConfig } from 'motion/react';
+import './MarketFeed.css';
 
 export default function MyOrders() {
-  // Dummy Orders History tracking setup matrix
-  const orders = [
-    {
-      id: "ORD-9872",
-      date: "12 June 2026",
-      item: "Fresh Organic Ponni Rice",
-      qty: "50 Kg",
-      total: "₹2,750",
-      status: "On the Way 🚚",
-      statusColor: "#3b82f6"
-    },
-    {
-      id: "ORD-8411",
-      date: "05 June 2026",
-      item: "Nattu Thakkali (Tomatoes)",
-      qty: "10 Kg",
-      total: "₹300",
-      status: "Delivered ✅",
-      statusColor: "#22c55e"
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchOrders = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setLoading(false);
+      return;
     }
-  ];
+
+    try {
+      const response = await fetch('http://localhost:8080/api/public/orders', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setOrders(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch orders:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrders();
+    const interval = setInterval(fetchOrders, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const getStatusDetails = (status) => {
+    switch (status) {
+      case 'PENDING':
+        return {
+          text: 'Searching for Rider',
+          badgeClass: 'status-pending',
+          Icon: Clock,
+        };
+      case 'ACCEPTED':
+        return {
+          text: 'Rider Assigned',
+          badgeClass: 'status-accepted',
+          Icon: Truck,
+        };
+      case 'PICKED_UP':
+        return {
+          text: 'Picked Up',
+          badgeClass: 'status-picked-up',
+          Icon: Navigation,
+        };
+      case 'DELIVERED':
+        return {
+          text: 'Successfully Delivered',
+          badgeClass: 'status-delivered',
+          Icon: CheckCircle2,
+        };
+      default:
+        return {
+          text: status,
+          badgeClass: 'status-default',
+          Icon: Package,
+        };
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="user-orders-page">
+        <div className="user-market-state-card">
+          <Loader2 size={28} className="user-market-spin" aria-hidden="true" />
+          <p>Loading order history...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="orders-view-container" style={{ width: '100%', maxWidth: '600px' }}>
-      <h3 style={{ fontSize: '22px', marginBottom: '20px', color: '#22c55e' }}>📦 Order History</h3>
-      
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-        {orders.map(order => (
-          <div key={order.id} style={{ background: '#141414', border: '1px solid #222', borderRadius: '14px', padding: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '13px', color: '#aa0a0a0', borderBottom: '1px solid #222', paddingBottom: '8px' }}>
-              <span>ID: <strong style={{ color: '#fff' }}>{order.id}</strong></span>
-              <span>Date: {order.date}</span>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', color: '#fff' }}>{order.item}</h4>
-                <p style={{ margin: '0', fontSize: '13px', color: '#888' }}>Quantity: {order.qty} | Total: <strong style={{ color: '#22c55e' }}>{order.total}</strong></p>
-              </div>
-              
-              <span style={{ background: `${order.statusColor}20`, color: order.statusColor, padding: '6px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>
-                {order.status}
-              </span>
-            </div>
+    <MotionConfig reducedMotion="user">
+      <div className="user-orders-page">
+        <Motion.header
+          className="user-orders-header"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+        >
+          <div className="user-market-badge">
+            <Package size={14} aria-hidden="true" />
+            <span>Order Updates</span>
           </div>
-        ))}
+          <h2>My Orders</h2>
+          <p>Track your fresh harvest deliveries.</p>
+        </Motion.header>
+
+        {orders.length === 0 ? (
+          <Motion.div
+            className="user-market-state-card"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+          >
+            <div className="user-market-empty-icon" aria-hidden="true">
+              <Sprout size={26} />
+            </div>
+            <p>No orders placed yet. Start by checking out crops!</p>
+          </Motion.div>
+        ) : (
+          <div className="user-orders-list">
+            {orders.map((order, idx) => {
+              const statusInfo = getStatusDetails(order.status);
+              const StatusIcon = statusInfo.Icon;
+              const dateStr = order.createdAt
+                ? new Date(order.createdAt).toLocaleDateString(undefined, {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })
+                : 'Today';
+
+              return (
+                <Motion.article
+                  key={order.id}
+                  className="user-order-card"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.26, delay: Math.min(idx * 0.04, 0.2), ease: 'easeOut' }}
+                  whileHover={{ y: -2 }}
+                >
+                  <div className="user-order-top">
+                    <div className="user-order-id-group">
+                      <span className="user-order-id">ORD-{order.id}</span>
+                      <span className="user-order-date">
+                        <Calendar size={13} aria-hidden="true" />
+                        <span>{dateStr}</span>
+                      </span>
+                    </div>
+
+                    <span className={`user-order-status-badge ${statusInfo.badgeClass}`}>
+                      <StatusIcon size={14} aria-hidden="true" />
+                      <span>{statusInfo.text}</span>
+                    </span>
+                  </div>
+
+                  <div className="user-order-body">
+                    <div className="user-order-main">
+                      <h4>{order.itemName}</h4>
+
+                      <div className="user-order-meta-pills">
+                        <span className="user-order-meta-pill">
+                          <User size={13} aria-hidden="true" />
+                          <span>Farmer: {order.farmerName}</span>
+                        </span>
+                        <span className="user-order-meta-pill">
+                          <MapPin size={13} aria-hidden="true" />
+                          <span>{order.farmerLocation}</span>
+                        </span>
+                      </div>
+
+                      {order.riderName && (
+                        <div className="user-order-rider-pill">
+                          <Truck size={14} aria-hidden="true" />
+                          <span>Rider Assigned: {order.riderName}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="user-order-summary-side">
+                      <div className="user-order-stat">
+                        <span>Quantity</span>
+                        <strong>{order.weight} Kg</strong>
+                      </div>
+                      <div className="user-order-stat is-total">
+                        <span>Total Amount</span>
+                        <strong>₹{order.totalAmount}</strong>
+                      </div>
+                    </div>
+                  </div>
+                </Motion.article>
+              );
+            })}
+          </div>
+        )}
       </div>
-    </div>
+    </MotionConfig>
   );
 }

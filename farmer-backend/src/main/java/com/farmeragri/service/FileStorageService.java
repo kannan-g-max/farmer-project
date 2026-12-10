@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +19,7 @@ import java.util.UUID;
 @Service
 public class FileStorageService {
 
-    @Value("${file.upload-dir:C:/uploads}")
+    @Value("${file.upload-dir:uploads}")
     private String uploadDir;
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("jpg", "jpeg", "png");
@@ -58,8 +57,7 @@ public class FileStorageService {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid filename");
             }
 
-            // Replace existing file if necessary
-            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(file.getInputStream(), targetLocation);
 
             String fileUrl = "/uploads/" + storedFilename;
 
@@ -74,6 +72,15 @@ public class FileStorageService {
     }
 
     public Path getFilePath(String filename) {
-        return Paths.get(uploadDir).resolve(filename).normalize();
+        if (!StringUtils.hasText(filename) || filename.contains("..")
+                || filename.contains("/") || filename.contains("\\")) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Image not found");
+        }
+        Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path imagePath = uploadPath.resolve(filename).normalize();
+        if (!imagePath.startsWith(uploadPath) || !Files.isRegularFile(imagePath)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Image not found");
+        }
+        return imagePath;
     }
 }

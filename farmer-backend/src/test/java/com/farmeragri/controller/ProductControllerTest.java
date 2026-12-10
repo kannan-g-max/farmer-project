@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -52,14 +53,24 @@ class ProductControllerTest {
                 eq("Bearer token"),
                 any(MultipartFile.class),
                 eq("Tomato"),
+                eq(5.0),
+                eq("kg"),
                 eq(12.5),
-                eq("Fresh tomatoes")
+                eq("Vegetables"),
+                eq("Fresh tomatoes"),
+                isNull(),
+                isNull(),
+                isNull(),
+                isNull()
         )).thenReturn(dto);
 
         mockMvc.perform(multipart("/api/products/upload")
                         .file(file)
                         .param("name", "Tomato")
+                        .param("quantity", "5.0")
+                        .param("unit", "kg")
                         .param("price", "12.5")
+                        .param("category", "Vegetables")
                         .param("description", "Fresh tomatoes")
                         .header("Authorization", "Bearer token"))
                 .andExpect(status().isOk())
@@ -75,8 +86,15 @@ class ProductControllerTest {
                 eq("Bearer token"),
                 any(MultipartFile.class),
                 eq("Tomato"),
+                eq(5.0),
+                eq("kg"),
                 eq(12.5),
-                eq("Fresh tomatoes")
+                eq("Vegetables"),
+                eq("Fresh tomatoes"),
+                isNull(),
+                isNull(),
+                isNull(),
+                isNull()
         );
     }
 
@@ -91,7 +109,10 @@ class ProductControllerTest {
 
         mockMvc.perform(multipart("/api/products/upload")
                         .file(file)
+                        .param("quantity", "5.0")
+                        .param("unit", "kg")
                         .param("price", "12.5")
+                        .param("category", "Vegetables")
                         .param("description", "Fresh tomatoes")
                         .header("Authorization", "Bearer token"))
                 .andExpect(status().isBadRequest())

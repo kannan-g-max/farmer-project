@@ -4,7 +4,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-image: url('../assets/farmer-bg.jpg');
+  background-image: url('../../assets/farmer-bg.jpg');
   background-size: cover;
   background-position: center;
   position: relative;

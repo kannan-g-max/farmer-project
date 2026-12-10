@@ -1,41 +1,156 @@
-.market-container {
-  padding: 40px;
+/* Eco & Organic Explore Market */
+.farmer-explore-page {
+  width: 100%;
   max-width: 1000px;
   margin: 0 auto;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  color: #24331F;
 }
 
-.search-header h2 {
-  font-size: 28px;
-  margin-bottom: 20px;
-  background: linear-gradient(to right, #fff, #00FF7F);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.farmer-explore-card {
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(36, 51, 31, 0.1);
+  border-radius: 26px;
+  padding: clamp(22px, 3.6vw, 38px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 20px 46px rgba(36, 51, 31, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-.search-box {
+.farmer-explore-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(201, 168, 106, 0.22);
+  border: 1px solid rgba(201, 168, 106, 0.45);
+  color: #6B4F1D;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.farmer-explore-header h2 {
+  margin: 0;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+  font-weight: 800;
+  color: #24331F;
+  letter-spacing: -0.02em;
+}
+
+.farmer-explore-header p {
+  margin: 6px 0 20px;
+  font-size: 0.96rem;
+  color: #55644E;
+}
+
+.farmer-explore-search {
   display: flex;
-  gap: 15px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 10px;
-  border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 12px;
+  align-items: center;
 }
 
-.search-box input {
-  flex: 1;
-  background: transparent;
-  border: none;
+.farmer-explore-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.farmer-explore-icon {
+  position: absolute;
+  left: 14px;
+  color: #5C6B55;
+  pointer-events: none;
+}
+
+.farmer-explore-input-wrap input {
+  width: 100%;
+  padding: 13px 16px 13px 42px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(36, 51, 31, 0.14);
+  background: rgba(245, 241, 230, 0.72);
+  color: #24331F;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 500;
   outline: none;
-  color: #fff;
-  padding: 10px;
-  font-size: 16px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.market-placeholder {
-  margin-top: 50px;
-  text-align: center;
-  padding: 100px;
-  border: 2px dashed rgba(255, 255, 255, 0.05);
+.farmer-explore-input-wrap input::placeholder {
+  color: #7D8B76;
+}
+
+.farmer-explore-input-wrap input:focus {
+  border-color: #3F6E31;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(63, 110, 49, 0.12);
+}
+
+.farmer-explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 14px;
+  border: none;
+  background: #3F6E31;
+  color: #F5F1E6;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(63, 110, 49, 0.22);
+  transition: background-color 0.2s ease, transform 0.18s ease;
+}
+
+.farmer-explore-btn:hover {
+  background: #2F5724;
+  transform: translateY(-1px);
+}
+
+.farmer-explore-placeholder {
+  margin-top: 28px;
+  padding: clamp(44px, 7vw, 84px) 24px;
+  border: 1.5px dashed rgba(63, 110, 49, 0.28);
   border-radius: 20px;
-  color: #888;
+  background: rgba(245, 241, 230, 0.58);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #53614D;
+  font-weight: 600;
+}
+
+.farmer-explore-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgba(63, 110, 49, 0.12);
+  color: #3F6E31;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .farmer-explore-search {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .farmer-explore-btn {
+    justify-content: center;
+  }
 }

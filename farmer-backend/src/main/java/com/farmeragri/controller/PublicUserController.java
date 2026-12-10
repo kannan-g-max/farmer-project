@@ -3,7 +3,6 @@ package com.farmeragri.controller;
 import com.farmeragri.dto.PublicProfileResponse;
 import com.farmeragri.service.PublicUserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,8 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PublicUserController {
 
-    @Autowired
-    private PublicUserService publicUserService;
+    private final PublicUserService publicUserService;
 
     @GetMapping("/api/public/{userId}/profile")
     public ResponseEntity<PublicProfileResponse> getProfile(@PathVariable Long userId) {
